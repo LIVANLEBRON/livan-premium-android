@@ -1,0 +1,2913 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<title>LIVAN PREMIUM</title>
+<style>
+  :root {
+    --bg: #050507;
+    --surface: #0f1015;
+    --surface-hi: #171822;
+    --glass: rgba(20, 21, 29, 0.86);
+    --border: rgba(255, 255, 255, 0.08);
+    --gold: #e5be53;
+    --gold-hi: #f8de87;
+    --gold-dim: rgba(229, 190, 83, 0.14);
+    --gold-border: rgba(229, 190, 83, 0.34);
+    --green: #1db954;
+    --green-dim: rgba(29, 185, 84, 0.16);
+    --danger: #ef4444;
+    --text: #f7f7fa;
+    --dim: #9a9ba8;
+    --safe-top: 32px;
+    --safe-bottom: 18px;
+    --dyn-color: #2c2410;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; user-select: none; }
+  html, body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+  body {
+    padding-top: var(--safe-top);
+    padding-bottom: calc(156px + var(--safe-bottom));
+    background:
+      radial-gradient(ellipse 80% 40% at 15% 0%, rgba(229, 190, 83, 0.14), transparent 55%),
+      radial-gradient(ellipse 65% 36% at 88% 4%, rgba(29, 185, 84, 0.12), transparent 52%),
+      var(--bg);
+  }
+
+  .view { display: none; padding: 10px 15px 24px; animation: fadeIn 0.18s ease-out; }
+  .view.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* Luxury Brand Header */
+  .brand-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+  .brand-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .brand-logo {
+    width: 38px; height: 38px; border-radius: 11px; overflow: hidden; flex-shrink: 0;
+    border: 1px solid var(--gold-border); box-shadow: 0 4px 16px rgba(229,190,83,0.22);
+    background: #08080b;
+  }
+  .brand-logo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .brand-title {
+    font-size: 1.05rem; font-weight: 900; letter-spacing: 0.04em;
+    background: linear-gradient(120deg, #fff 10%, var(--gold-hi) 55%, var(--gold) 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    line-height: 1.1;
+  }
+  .vip-tag {
+    display: inline-flex; align-items: center; gap: 4px; margin-top: 2px;
+    font-size: 0.6rem; font-weight: 800; letter-spacing: 0.08em; color: var(--gold-hi);
+    text-transform: uppercase;
+  }
+  .top-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; gap: 10px; }
+  .page-title { font-size: 1.32rem; font-weight: 900; letter-spacing: -0.02em; }
+  .sub-nav-bar { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+  .back-btn {
+    width: 36px; height: 36px; border-radius: 12px; border: 1px solid var(--border);
+    background: var(--surface-hi); color: var(--text);
+    display: inline-flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0;
+  }
+
+  .status-chip {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 5px 10px; border-radius: 999px; font-size: 0.64rem; font-weight: 800;
+    background: var(--green-dim); border: 1px solid rgba(29, 185, 84, 0.4); color: #86efac;
+    cursor: pointer; flex-shrink: 0;
+  }
+  .status-chip.gold { background: var(--gold-dim); border-color: var(--gold-border); color: var(--gold-hi); }
+  .status-chip.off { background: rgba(255,255,255,0.06); border-color: rgba(255,255,255,0.12); color: var(--dim); }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 8px var(--green); }
+  .status-chip.off .dot { background: #71717a; box-shadow: none; }
+
+  /* VIP Banner Card */
+  .vip-hero {
+    background: linear-gradient(135deg, rgba(229,190,83,0.18), rgba(16,17,24,0.96) 55%, rgba(29,185,84,0.14));
+    border: 1px solid var(--gold-border);
+    border-radius: 18px; padding: 15px; margin-bottom: 16px;
+    box-shadow: 0 12px 32px rgba(0,0,0,0.5);
+  }
+  .vip-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 12px; }
+  .vip-stat {
+    background: rgba(5,5,8,0.55); border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 12px; padding: 9px 6px; text-align: center;
+  }
+  .vip-stat strong { display: block; font-size: 1rem; font-weight: 900; color: var(--gold-hi); }
+  .vip-stat span { font-size: 0.62rem; color: var(--dim); font-weight: 600; }
+
+  /* Quick 2x3 Grid */
+  .quick-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 16px; }
+  .quick-card {
+    display: flex; align-items: center; gap: 9px;
+    background: var(--glass); border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 11px; overflow: hidden; height: 54px; padding-right: 9px; cursor: pointer;
+    transition: transform 0.12s ease;
+  }
+  .quick-card:active { transform: scale(0.97); }
+  .quick-art { width: 54px; height: 54px; flex-shrink: 0; overflow: hidden; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 1.05rem; color: #fff; }
+  .quick-art img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .quick-title { font-size: 0.75rem; font-weight: 700; line-height: 1.2; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+  .sec-head { display: flex; align-items: center; justify-content: space-between; margin: 18px 0 10px; gap: 8px; }
+  .sec-head h2 { font-size: 1.04rem; font-weight: 800; letter-spacing: -0.01em; }
+  .sec-head span { font-size: 0.72rem; color: var(--dim); font-weight: 600; }
+
+  /* Carousels */
+  .carousel { display: flex; gap: 12px; overflow-x: auto; padding-bottom: 6px; scroll-snap-type: x mandatory; scrollbar-width: none; }
+  .carousel::-webkit-scrollbar { display: none; }
+  .album-card { width: 136px; flex-shrink: 0; scroll-snap-align: start; cursor: pointer; }
+  .album-cover {
+    width: 136px; height: 136px; border-radius: 14px; overflow: hidden;
+    position: relative; box-shadow: 0 10px 24px rgba(0,0,0,0.55);
+    border: 1px solid rgba(255,255,255,0.08);
+    display: flex; align-items: center; justify-content: center; font-size: 2rem; font-weight: 900;
+  }
+  .album-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .badge-q {
+    position: absolute; right: 7px; bottom: 7px;
+    background: rgba(5, 5, 8, 0.88); color: var(--gold-hi);
+    border: 1px solid var(--gold-border);
+    font-size: 0.54rem; font-weight: 800; padding: 2px 6px; border-radius: 6px;
+  }
+  .badge-new {
+    position: absolute; left: 7px; top: 7px;
+    background: linear-gradient(135deg, var(--gold-hi), var(--gold)); color: #090806;
+    font-size: 0.54rem; font-weight: 900; padding: 2px 6px; border-radius: 6px;
+  }
+  .album-name { font-size: 0.81rem; font-weight: 700; margin-top: 7px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .album-sub { font-size: 0.7rem; color: var(--dim); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  /* Genre Grid & Cards */
+  .genre-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .genre-card {
+    border-radius: 16px; padding: 14px; min-height: 102px; cursor: pointer;
+    position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between;
+    border: 1px solid rgba(255,255,255,0.14); box-shadow: 0 10px 24px rgba(0,0,0,0.45);
+    transition: transform 0.14s ease;
+  }
+  .genre-card:active { transform: scale(0.97); }
+  .genre-card h3 { font-size: 0.96rem; font-weight: 900; text-shadow: 0 2px 10px rgba(0,0,0,0.45); position: relative; z-index: 2; }
+  .genre-card p { font-size: 0.7rem; color: rgba(255,255,255,0.86); font-weight: 700; position: relative; z-index: 2; }
+  .genre-card-mini { width: 144px; flex-shrink: 0; min-height: 86px; scroll-snap-align: start; }
+  .genre-thumb-deco {
+    position: absolute; right: -8px; bottom: -8px; width: 58px; height: 58px;
+    border-radius: 12px; transform: rotate(18deg); opacity: 0.35; object-fit: cover;
+    box-shadow: 0 6px 14px rgba(0,0,0,0.5);
+  }
+
+  /* Shortcut Tiles for Separate Spaces */
+  .space-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-bottom: 14px; }
+  .space-tile {
+    background: linear-gradient(135deg, #161722, #0e0f14);
+    border: 1px solid var(--border); border-radius: 14px; padding: 12px;
+    display: flex; align-items: center; gap: 10px; cursor: pointer;
+  }
+  .space-tile.gold-accent { border-color: var(--gold-border); background: linear-gradient(135deg, rgba(229,190,83,0.14), #101118); }
+  .space-ico {
+    width: 38px; height: 38px; border-radius: 11px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    background: rgba(255,255,255,0.06); color: var(--gold-hi);
+  }
+  .space-tile strong { display: block; font-size: 0.82rem; font-weight: 800; }
+  .space-tile small { font-size: 0.67rem; color: var(--dim); }
+
+  /* Studio Hub Menu List */
+  .studio-item {
+    display: flex; align-items: center; gap: 12px; padding: 14px;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+    margin-bottom: 10px; cursor: pointer;
+  }
+  .studio-item:active { background: var(--surface-hi); }
+  .studio-item.highlight { border-color: var(--gold-border); background: linear-gradient(135deg, rgba(229,190,83,0.11), var(--surface)); }
+  .studio-ico {
+    width: 44px; height: 44px; border-radius: 13px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    background: rgba(229,190,83,0.14); color: var(--gold-hi);
+  }
+  .studio-meta { flex: 1; min-width: 0; }
+  .studio-meta strong { display: block; font-size: 0.9rem; font-weight: 800; }
+  .studio-meta span { display: block; font-size: 0.72rem; color: var(--dim); margin-top: 2px; }
+
+  /* Search Inputs */
+  .search-box {
+    display: flex; align-items: center; gap: 8px;
+    background: #14151d; border: 1px solid var(--gold-border); border-radius: 14px;
+    padding: 8px 10px 8px 13px; margin-bottom: 12px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+  }
+  .search-box.local-box { border-color: rgba(29, 185, 84, 0.45); }
+  .search-box input {
+    border: none; outline: none; background: transparent; color: var(--text);
+    font-size: 0.88rem; font-weight: 600; flex: 1; min-width: 0;
+  }
+  .search-box input::placeholder { color: #7e8091; }
+  .clear-btn { border: none; background: rgba(255,255,255,0.12); color: #fff; width: 24px; height: 24px; border-radius: 50%; font-weight: 800; font-size: 0.82rem; cursor: pointer; display: none; flex-shrink: 0; }
+  .dark-input { width: 100%; padding: 11px 13px; border-radius: 11px; border: 1px solid var(--border); background: #161720; color: var(--text); font-size: 0.85rem; outline: none; }
+
+  .link-card {
+    background: linear-gradient(135deg, rgba(229,190,83,0.18), rgba(16,17,24,0.98));
+    border: 1px solid var(--gold); border-radius: 16px; padding: 14px; margin-bottom: 14px; display: none;
+  }
+  .link-card.show { display: block; }
+
+  .chips { display: flex; gap: 7px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 8px; scrollbar-width: none; }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip { padding: 7px 13px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.08); flex-shrink: 0; background: #191a24; color: var(--text); font-size: 0.73rem; font-weight: 700; cursor: pointer; }
+  .chip.active { background: linear-gradient(135deg, var(--gold-hi), var(--gold)); color: #090806; border-color: transparent; }
+
+  .btn-gold { padding: 10px 16px; border-radius: 999px; border: none; background: linear-gradient(135deg, var(--gold-hi), var(--gold)); color: #0a0906; font-weight: 900; font-size: 0.77rem; cursor: pointer; flex-shrink: 0; }
+  .btn-green { padding: 10px 16px; border-radius: 999px; border: none; background: var(--green); color: #050507; font-weight: 800; font-size: 0.77rem; cursor: pointer; flex-shrink: 0; }
+  .btn-danger { padding: 10px 16px; border-radius: 999px; border: none; background: var(--danger); color: #fff; font-weight: 800; font-size: 0.77rem; cursor: pointer; flex-shrink: 0; }
+  .btn-ghost { padding: 9px 13px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.18); background: rgba(255,255,255,0.03); color: var(--text); font-weight: 700; font-size: 0.73rem; cursor: pointer; flex-shrink: 0; }
+
+  /* Track Rows */
+  .track-list { display: flex; flex-direction: column; gap: 4px; }
+  .track-row { display: flex; align-items: center; gap: 11px; padding: 8px 7px; border-radius: 12px; transition: background 0.12s; }
+  .track-row:active { background: rgba(255,255,255,0.06); }
+  .track-row.active { background: rgba(229, 190, 83, 0.11); border: 1px solid rgba(229, 190, 83, 0.24); }
+  .track-row.active .tr-title { color: var(--gold-hi); }
+  .tr-art {
+    width: 48px; height: 48px; border-radius: 9px; flex-shrink: 0; overflow: hidden;
+    display: flex; align-items: center; justify-content: center; font-weight: 900; color: #fff; font-size: 1rem;
+    border: 1px solid rgba(255,255,255,0.08);
+  }
+  .tr-art img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .tr-info { flex: 1; min-width: 0; cursor: pointer; }
+  .tr-title { font-size: 0.86rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tr-sub { font-size: 0.71rem; color: var(--dim); margin-top: 3px; display: flex; align-items: center; gap: 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .q-tag { font-size: 0.55rem; font-weight: 800; padding: 1.5px 5px; border-radius: 4px; background: var(--gold-dim); color: var(--gold-hi); flex-shrink: 0; }
+  .q-tag.genre { background: rgba(29,185,84,0.16); color: #86efac; }
+  .q-tag.online { background: rgba(56,189,248,0.18); color: #7dd3fc; }
+  .tr-act {
+    width: 34px; height: 34px; border-radius: 50%; border: none; background: transparent;
+    color: var(--dim); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0;
+  }
+  .tr-act.liked { color: var(--gold-hi); }
+
+  /* Cards & Panels */
+  .hero-banner {
+    background: linear-gradient(135deg, rgba(229,190,83,0.22), #101118 75%);
+    border: 1px solid var(--gold-border); border-radius: 18px; padding: 16px; margin-bottom: 14px;
+  }
+  .hero-banner h2 { font-size: 1.24rem; font-weight: 900; }
+  .hero-banner p { font-size: 0.77rem; color: rgba(255,255,255,0.78); margin-top: 4px; line-height: 1.38; }
+
+  .srv-power-card {
+    background: linear-gradient(135deg, #161722, #0e0f14);
+    border: 1px solid var(--border); border-radius: 16px; padding: 16px; margin-bottom: 14px;
+  }
+  .srv-power-card.live {
+    background: linear-gradient(135deg, rgba(22, 101, 52, 0.42), #101117 72%);
+    border-color: var(--green); box-shadow: 0 0 24px rgba(29, 185, 84, 0.16);
+  }
+  .url-box {
+    margin-top: 10px; padding: 10px 12px; border-radius: 10px;
+    background: rgba(0,0,0,0.48); border: 1px solid rgba(255,255,255,0.1);
+    font-family: monospace; font-size: 0.8rem; color: #86efac; word-break: break-all;
+  }
+
+  .pl-card {
+    display: flex; align-items: center; gap: 12px;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 14px; padding: 10px 12px; margin-bottom: 9px; cursor: pointer;
+  }
+  .pl-mosaic {
+    width: 54px; height: 54px; border-radius: 9px; overflow: hidden; flex-shrink: 0;
+    background: linear-gradient(135deg, var(--gold), #1e1b4b);
+    display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr;
+  }
+  .pl-mosaic img { width: 100%; height: 100%; object-fit: cover; }
+
+  .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 14px; margin-bottom: 14px; }
+  .panel h3 { font-size: 0.94rem; font-weight: 800; margin-bottom: 6px; }
+  .panel p { font-size: 0.77rem; color: var(--dim); line-height: 1.42; }
+  .row-gap { display: flex; gap: 8px; margin-top: 10px; align-items: center; flex-wrap: wrap; }
+  .band-row { display: flex; align-items: center; gap: 10px; margin: 10px 0; font-size: 0.76rem; color: var(--dim); }
+  .band-row span { width: 64px; }
+  .band-row input { flex: 1; accent-color: var(--gold); }
+
+  /* Mini-Player */
+  .mini-player {
+    position: fixed; left: 8px; right: 8px; bottom: calc(64px + var(--safe-bottom)); z-index: 30;
+    background: linear-gradient(90deg, var(--dyn-color), #14151e);
+    border: 1px solid var(--gold-border);
+    border-radius: 14px; padding: 8px 10px 10px;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.8); overflow: hidden;
+  }
+  .mini-inner { display: flex; align-items: center; gap: 10px; }
+  .mini-art { width: 42px; height: 42px; border-radius: 8px; overflow: hidden; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-weight: 900; border: 1px solid rgba(255,255,255,0.14); }
+  .mini-art img { width: 100%; height: 100%; object-fit: cover; }
+  .mini-meta { flex: 1; min-width: 0; cursor: pointer; }
+  .mini-title { font-size: 0.84rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mini-artist { font-size: 0.71rem; color: rgba(255,255,255,0.78); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mini-progress { position: absolute; left: 10px; right: 10px; bottom: 2.5px; height: 2.5px; background: rgba(255,255,255,0.18); border-radius: 99px; overflow: hidden; }
+  .mini-progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--gold), var(--gold-hi)); transition: width 0.25s linear; }
+
+  /* 5-Tab Luxury Bottom Nav */
+  .bottom-nav {
+    position: fixed; left: 0; right: 0; bottom: 0;
+    height: calc(61px + var(--safe-bottom)); padding-bottom: var(--safe-bottom);
+    background: linear-gradient(180deg, rgba(6,6,9,0.94), #030305 40%);
+    backdrop-filter: blur(18px);
+    border-top: 1px solid rgba(229,190,83,0.14);
+    display: grid; grid-template-columns: repeat(5, 1fr); z-index: 35;
+  }
+  .nav-tab { border: none; background: none; color: #7f8191; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 0.61rem; font-weight: 700; cursor: pointer; }
+  .nav-tab.active { color: var(--gold-hi); }
+  .nav-tab.active svg { color: var(--gold); filter: drop-shadow(0 0 6px rgba(229,190,83,0.45)); }
+
+  /* Fullscreen Now Playing Sheet */
+  .np-sheet {
+    position: fixed; inset: 0; z-index: 60;
+    background: linear-gradient(180deg, var(--dyn-color) 0%, #0d0e14 58%, #050507 100%);
+    padding: calc(var(--safe-top) + 10px) 22px calc(var(--safe-bottom) + 18px);
+    display: flex; flex-direction: column; justify-content: space-between;
+    transform: translateY(105%); transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .np-sheet.open { transform: translateY(0); }
+  .np-top { display: flex; align-items: center; justify-content: space-between; }
+  .np-top-mid { text-align: center; }
+  .np-top-mid small { display: block; font-size: 0.6rem; letter-spacing: 0.14em; color: var(--gold-hi); text-transform: uppercase; font-weight: 800; }
+  .np-top-mid strong { font-size: 0.8rem; }
+  .np-art-wrap {
+    width: min(82vw, 322px); height: min(82vw, 322px); margin: 10px auto;
+    border-radius: 20px; overflow: hidden; box-shadow: 0 24px 58px rgba(0,0,0,0.72);
+    border: 1px solid var(--gold-border);
+    display: flex; align-items: center; justify-content: center; font-size: 4.5rem; font-weight: 900;
+    transition: transform 0.3s ease;
+  }
+  .np-art-wrap.paused { transform: scale(0.92); }
+  .np-art-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .spectrum { display: flex; align-items: flex-end; justify-content: center; gap: 4px; height: 22px; margin: 2px 0 8px; }
+  .spec-bar { width: 4px; height: 4px; border-radius: 99px; background: linear-gradient(180deg, var(--gold-hi), var(--gold)); transition: height 0.14s ease; }
+  .np-info-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .np-info-row h1 { font-size: 1.24rem; font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .np-info-row p { font-size: 0.86rem; color: rgba(255,255,255,0.75); margin-top: 2px; }
+  .scrubber { margin: 14px 0 6px; }
+  .scrubber input { width: 100%; accent-color: var(--gold-hi); height: 4px; }
+  .time-row { display: flex; justify-content: space-between; font-size: 0.72rem; color: rgba(255,255,255,0.7); margin-top: 4px; }
+  .np-controls { display: flex; align-items: center; justify-content: space-between; margin: 10px 0; }
+  .ctrl-btn { border: none; background: transparent; color: #fff; width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+  .ctrl-btn.on { color: var(--gold-hi); }
+  .big-play { width: 66px; height: 66px; border-radius: 50%; border: none; background: linear-gradient(135deg, var(--gold-hi), var(--gold)); color: #090806; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 8px 24px rgba(229,190,83,0.35); }
+  .np-foot { display: flex; justify-content: space-between; align-items: center; padding-top: 6px; }
+
+  /* Bottom Sheet Modals (Playlist / Track Options / Genre Picker) */
+  .modal-bg { position: fixed; inset: 0; z-index: 80; background: rgba(0, 0, 0, 0.8); backdrop-filter: blur(8px); display: none; align-items: flex-end; justify-content: center; }
+  .modal-bg.open { display: flex; }
+  .modal-sheet {
+    width: 100%; max-height: 84vh; overflow-y: auto;
+    background: #12131a; border-top: 1px solid var(--gold-border);
+    border-radius: 22px 22px 0 0; padding: 18px 16px calc(22px + var(--safe-bottom));
+  }
+  .sheet-action {
+    width: 100%; display: flex; align-items: center; gap: 12px; padding: 13px 14px;
+    border-radius: 13px; border: 1px solid rgba(255,255,255,0.07); background: #1a1b24;
+    color: var(--text); font-size: 0.88rem; font-weight: 700; margin-bottom: 8px; cursor: pointer; text-align: left;
+  }
+  .sheet-action.danger { border-color: rgba(239,68,68,0.45); background: rgba(239,68,68,0.12); color: #fca5a5; }
+  .pl-pick-row { display: flex; align-items: center; justify-content: space-between; padding: 12px; border-radius: 11px; background: #1a1b24; margin-bottom: 8px; cursor: pointer; }
+  .pl-pick-row.has { border: 1px solid var(--gold); }
+  .genre-pill-grid { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 8px; }
+
+  .toast {
+    position: fixed; top: calc(var(--safe-top) + 12px); left: 50%; transform: translateX(-50%);
+    background: #15161f; border: 1px solid var(--gold); color: var(--gold-hi);
+    padding: 9px 16px; border-radius: 999px; font-size: 0.77rem; font-weight: 800;
+    z-index: 95; display: none; max-width: 92vw; text-align: center; box-shadow: 0 12px 30px rgba(0,0,0,0.75);
+  }
+
+  /* Quick Shortcuts Strip & Floating Action Dock */
+  .shortcut-strip { display: flex; gap: 8px; overflow-x: auto; padding: 2px 0 10px; margin-bottom: 10px; scrollbar-width: none; }
+  .shortcut-strip::-webkit-scrollbar { display: none; }
+  .sc-pill {
+    display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0;
+    padding: 8px 13px; border-radius: 12px;
+    background: linear-gradient(135deg, rgba(25,26,36,0.96), rgba(14,15,21,0.96));
+    border: 1px solid rgba(255,255,255,0.09); color: var(--text);
+    font-size: 0.74rem; font-weight: 800; cursor: pointer;
+    transition: transform 0.12s ease, border-color 0.15s ease;
+  }
+  .sc-pill:active { transform: scale(0.95); }
+  .sc-pill.gold { border-color: var(--gold-border); background: linear-gradient(135deg, rgba(229,190,83,0.18), rgba(16,17,24,0.96)); color: var(--gold-hi); }
+  .sc-pill.green { border-color: rgba(29,185,84,0.42); background: linear-gradient(135deg, rgba(29,185,84,0.16), rgba(16,17,24,0.96)); color: #86efac; }
+
+  .quick-fab {
+    position: fixed; right: 12px; bottom: calc(134px + var(--safe-bottom)); z-index: 38;
+    width: 44px; height: 44px; border-radius: 15px;
+    border: 1px solid var(--gold-border);
+    background: linear-gradient(135deg, rgba(229,190,83,0.28), rgba(14,15,22,0.94));
+    backdrop-filter: blur(12px); color: var(--gold-hi);
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 10px 24px rgba(0,0,0,0.68); cursor: pointer;
+    transition: transform 0.14s ease, opacity 0.2s ease;
+  }
+  .quick-fab:active { transform: scale(0.91); }
+  .quick-fab.hidden { display: none; }
+
+  .sc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+  .sc-card-btn {
+    display: flex; align-items: center; gap: 9px; padding: 11px 12px;
+    border-radius: 13px; border: 1px solid rgba(255,255,255,0.08); background: #1a1b24;
+    color: var(--text); font-size: 0.78rem; font-weight: 800; cursor: pointer; text-align: left;
+  }
+  .sc-card-btn:active { transform: scale(0.97); }
+  .sc-card-btn.gold { border-color: var(--gold-border); background: linear-gradient(135deg, rgba(229,190,83,0.16), #161722); color: var(--gold-hi); }
+  .sc-card-btn small { display: block; font-size: 0.64rem; color: var(--dim); font-weight: 600; margin-top: 1px; }
+
+  .mini-ctrl-group { display: flex; align-items: center; gap: 2px; flex-shrink: 0; }
+  .mini-ctrl-btn {
+    width: 32px; height: 32px; border-radius: 50%; border: none; background: transparent;
+    color: var(--text); display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+  }
+  .mini-ctrl-btn:active { background: rgba(255,255,255,0.1); }
+
+  .np-art-wrap { position: relative; touch-action: pan-y; }
+  .np-gesture-badge {
+    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    background: rgba(5,5,8,0.52); color: var(--gold-hi); font-size: 1.35rem; font-weight: 900;
+    opacity: 0; pointer-events: none; transition: opacity 0.2s ease;
+  }
+  .np-gesture-badge.show { opacity: 1; }
+  .np-quick-row { display: flex; justify-content: center; gap: 10px; margin: 4px 0 2px; }
+  .np-mini-pill {
+    padding: 5px 11px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.14);
+    background: rgba(255,255,255,0.06); color: var(--text); font-size: 0.69rem; font-weight: 800; cursor: pointer;
+  }
+  .np-mini-pill:active { background: var(--gold-dim); border-color: var(--gold-border); color: var(--gold-hi); }
+
+  .toggle-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.06);
+  }
+  .toggle-row:last-child { border-bottom: none; padding-bottom: 2px; }
+  .toggle-row strong { display: block; font-size: 0.82rem; font-weight: 800; }
+  .toggle-row span { display: block; font-size: 0.69rem; color: var(--dim); margin-top: 2px; }
+  .watch-hero {
+    background: linear-gradient(135deg, rgba(29,185,84,0.22), rgba(16,17,24,0.96) 55%, rgba(229,190,83,0.16));
+    border: 1px solid rgba(29,185,84,0.45); border-radius: 16px; padding: 15px; margin-bottom: 14px;
+  }
+</style>
+</head>
+<body>
+
+<div id="toast" class="toast"></div>
+
+<!-- ==================== 1. INICIO (VIP HOME) ==================== -->
+<section id="view-home" class="view active">
+  <div class="brand-bar">
+    <div class="brand-left" id="brand-open-studio" style="cursor:pointer;">
+      <div class="brand-logo"><img src="logo.png" alt="L" /></div>
+      <div>
+        <div class="brand-title">LIVAN PREMIUM</div>
+        <div class="vip-tag">★ USUARIO LIVAN VIP</div>
+      </div>
+    </div>
+    <button class="status-chip" id="top-srv-chip" type="button"><span class="dot"></span><span id="top-srv-label">MOTOR VIP ON</span></button>
+  </div>
+
+  <div id="perm-card" class="panel" style="display:none;border-color:var(--gold);">
+    <h3>Activa tu Biblioteca LIVAN VIP</h3>
+    <p>Permite leer tu música (excluyendo audios de WhatsApp) para clasificar géneros automáticamente y escuchar sin internet.</p>
+    <div class="row-gap"><button class="btn-gold" id="btn-perm">Permitir Música</button></div>
+  </div>
+
+  <!-- 1-Tap Quick Shortcuts Bar -->
+  <div class="shortcut-strip" id="home-shortcut-strip">
+    <button class="sc-pill gold" id="sc-home-shuffle" type="button">🔀 Aleatorio</button>
+    <button class="sc-pill" id="sc-home-favs" type="button">♥ Favoritas</button>
+    <button class="sc-pill" id="sc-home-downloads" type="button">⬇ Descargas</button>
+    <button class="sc-pill" id="sc-home-search-local" type="button">🔍 Buscar Local</button>
+    <button class="sc-pill" id="sc-home-youtube" type="button">▶ YouTube</button>
+    <button class="sc-pill" id="sc-home-eq" type="button">🎚 EQ</button>
+    <button class="sc-pill green" id="sc-home-watch" type="button">⌚ Fit3 &amp; Atajos</button>
+  </div>
+
+  <div id="quick-grid" class="quick-grid"></div>
+
+  <div class="sec-head">
+    <h2>Descargas recientes</h2>
+    <button class="btn-ghost" id="btn-see-downloads" style="padding:4px 11px;font-size:0.7rem;">Abrir apartado</button>
+  </div>
+  <div id="carousel-new" class="carousel"></div>
+
+  <div class="sec-head">
+    <h2>Mis Géneros Top</h2>
+    <button class="btn-ghost" id="btn-see-genres" style="padding:4px 11px;font-size:0.7rem;">Ver todos</button>
+  </div>
+  <div id="carousel-genres" class="carousel"></div>
+
+  <div class="sec-head">
+    <h2>Escuchadas recientemente</h2>
+    <span id="recent-count">0 pistas</span>
+  </div>
+  <div id="carousel-recent" class="carousel"></div>
+
+  <div class="sec-head">
+    <h2>Mix VIP Instantáneo</h2>
+    <button class="btn-gold" id="btn-shuffle-all" style="padding:5px 12px;font-size:0.7rem;">Aleatorio</button>
+  </div>
+  <div id="home-mix-list" class="track-list"></div>
+</section>
+
+<!-- ==================== 2. EXPLORAR YOUTUBE (DEDICADO) ==================== -->
+<section id="view-explore" class="view">
+  <div class="top-row">
+    <div>
+      <h1 class="page-title">Explorar YouTube</h1>
+      <div class="vip-tag">100% Autónomo en la App · M4A HQ + Géneros</div>
+    </div>
+    <button class="status-chip" id="livan-search-chip" type="button"><span class="dot"></span><span id="livan-search-chip-txt">MOTOR INTERNO</span></button>
+  </div>
+
+  <div class="search-box">
+    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#e5be53" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+    <input id="yt-search-input" type="text" placeholder="Nombre de canción, artista o pega link de YouTube..." />
+    <button class="clear-btn" id="yt-search-clear" type="button">×</button>
+    <button class="btn-gold" id="btn-yt-go" type="button" style="padding:7px 13px;font-size:0.73rem;">Buscar</button>
+  </div>
+
+  <!-- Auto-detected Link Action Card -->
+  <div class="link-card" id="link-action-card">
+    <h3 id="link-card-title" style="color:var(--gold-hi);font-size:0.94rem;margin-bottom:4px;">Link Detectado</h3>
+    <p id="link-preview-url" style="font-size:0.72rem;color:#d4d4d8;word-break:break-all;margin-bottom:10px;"></p>
+    <input id="link-custom-name" class="dark-input" type="text" placeholder="Nombre para guardar (ej: Mi Cancion.m4a)" style="margin-bottom:8px;" />
+    <div class="row-gap" style="margin-top:0;">
+      <button class="btn-gold" id="btn-link-livan-dl">⬇ Bajar M4A HQ</button>
+      <button class="btn-ghost" id="btn-link-livan-info">Ver info y género</button>
+      <button class="btn-ghost" id="btn-link-stream">▶ Stream directo</button>
+    </div>
+  </div>
+
+  <div id="yt-quick-chips-wrap">
+    <div class="sec-head" style="margin-top:6px;"><h2>Descubrimiento rápido</h2></div>
+    <div class="chips" id="yt-quick-chips">
+      <button class="chip active" data-q="musica cristiana adoracion alabanzas">✝ Música Cristiana</button>
+      <button class="chip" data-q="salsa romantica y brava exitos">Salsa</button>
+      <button class="chip" data-q="bachata 2026 exitos">Bachata</button>
+      <button class="chip" data-q="merengue dominicano exitos">Merengue</button>
+      <button class="chip" data-q="dembow rd 2026">Dembow RD</button>
+      <button class="chip" data-q="reggaeton nuevo 2026">Reggaetón</button>
+      <button class="chip" data-q="cumbia colombiana mexicana exitos">Cumbia</button>
+      <button class="chip" data-q="vallenato romantico clasico">Vallenato</button>
+      <button class="chip" data-q="corridos tumbados regional mexicano">Corridos</button>
+      <button class="chip" data-q="boleros y baladas romanticas">Bolero &amp; Balada</button>
+      <button class="chip" data-q="cuarteto rkt samba brasil">Cuarteto &amp; Brasil</button>
+    </div>
+  </div>
+
+  <div id="yt-search-status" style="font-size:0.75rem;color:var(--dim);margin-bottom:8px;"></div>
+  <div id="yt-search-results" class="track-list"></div>
+</section>
+
+<!-- ==================== 3. MIS GÉNEROS (DEDICADO) ==================== -->
+<section id="view-genres" class="view">
+  <div class="top-row">
+    <div>
+      <h1 class="page-title">Mis Géneros</h1>
+      <div class="vip-tag">Clasificación automática YouTube + Local</div>
+    </div>
+    <button class="btn-ghost" id="btn-rescan-genres" style="padding:6px 11px;font-size:0.71rem;">Actualizar</button>
+  </div>
+
+  <div class="chips" id="genre-scope-chips">
+    <button class="chip active" data-gscope="all">Toda mi música</button>
+    <button class="chip" data-gscope="downloaded">Solo Descargadas</button>
+  </div>
+
+  <div id="genres-grid" class="genre-grid"></div>
+</section>
+
+<!-- ==================== 3B. DETALLE DE UN GÉNERO ==================== -->
+<section id="view-genre-detail" class="view">
+  <div class="sub-nav-bar">
+    <button class="back-btn" id="btn-back-genres" aria-label="Volver">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M15 18l-6-6 6-6"/></svg>
+    </button>
+    <div style="min-width:0;flex:1;">
+      <h1 class="page-title" id="gd-title" style="font-size:1.18rem;">Bachata</h1>
+      <span id="gd-sub" style="font-size:0.72rem;color:var(--dim);">0 canciones</span>
+    </div>
+  </div>
+
+  <div class="hero-banner" id="gd-hero">
+    <h2 id="gd-hero-name">Bachata</h2>
+    <p id="gd-hero-desc">Todas tus canciones clasificadas automáticamente en este género, listas sin internet.</p>
+    <div class="row-gap">
+      <button class="btn-gold" id="gd-play">▶ Reproducir Género</button>
+      <button class="btn-ghost" id="gd-shuffle">Aleatorio</button>
+      <button class="btn-ghost" id="gd-search-yt">Buscar más en YouTube</button>
+    </div>
+  </div>
+
+  <div class="search-box local-box">
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#86efac" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+    <input id="gd-filter-input" type="text" placeholder="Filtrar dentro de este género..." />
+  </div>
+
+  <div id="gd-tracks" class="track-list"></div>
+</section>
+
+<!-- ==================== 4. MI MÚSICA (BUSCADOR LOCAL DEDICADO) ==================== -->
+<section id="view-library" class="view">
+  <div class="top-row">
+    <div>
+      <h1 class="page-title">Mi Música Local</h1>
+      <div class="vip-tag" id="lib-subtitle">0 canciones offline · Sin WhatsApp</div>
+    </div>
+    <button class="btn-ghost" id="btn-rescan" style="padding:6px 11px;font-size:0.71rem;">Recargar</button>
+  </div>
+
+  <!-- Dedicated Local & Downloaded Search Box -->
+  <div class="search-box local-box">
+    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#86efac" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+    <input id="local-search-input" type="text" placeholder="Buscar en mi teléfono y descargas (título, artista, género)..." />
+    <button class="clear-btn" id="local-search-clear" type="button">×</button>
+  </div>
+
+  <!-- Separate Dedicated Spaces Shortcuts -->
+  <div class="space-grid">
+    <div class="space-tile gold-accent" id="tile-open-downloads">
+      <div class="space-ico">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M5 20h14"/></svg>
+      </div>
+      <div><strong>Descargas</strong><small id="tile-dl-count">0 nuevas</small></div>
+    </div>
+    <div class="space-tile" id="tile-open-playlists">
+      <div class="space-ico" style="color:#86efac;">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 6h16M4 12h10M4 18h10M18 14v6M15 17h6"/></svg>
+      </div>
+      <div><strong>Mis Playlists</strong><small id="tile-pl-count">0 listas</small></div>
+    </div>
+  </div>
+
+  <div class="chips" id="lib-chips">
+    <button class="chip active" data-filter="all">Todas</button>
+    <button class="chip" data-filter="downloaded">Solo Descargadas</button>
+    <button class="chip" data-filter="favs">Favoritas</button>
+    <button class="chip" data-filter="az">A–Z</button>
+    <button class="chip" data-filter="artist">Por Artista</button>
+  </div>
+
+  <div id="local-search-status" style="font-size:0.73rem;color:var(--dim);margin-bottom:6px;"></div>
+  <div id="lib-track-list" class="track-list"></div>
+  <div id="lib-load-more-wrap" style="text-align:center;margin-top:12px;display:none;">
+    <button class="btn-ghost" id="btn-lib-more">Cargar más canciones</button>
+  </div>
+</section>
+
+<!-- ==================== 4B. APARTADO DEDICADO: DESCARGAS NUEVAS ==================== -->
+<section id="view-downloads" class="view">
+  <div class="sub-nav-bar">
+    <button class="back-btn" data-back="library" aria-label="Volver">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M15 18l-6-6 6-6"/></svg>
+    </button>
+    <div>
+      <h1 class="page-title" style="font-size:1.18rem;">Descargas Nuevas</h1>
+      <span style="font-size:0.72rem;color:var(--gold-hi);">Guardadas en Música/AuraWave</span>
+    </div>
+  </div>
+
+  <div class="hero-banner">
+    <h2>Música Descargada Offline</h2>
+    <p>Todas las canciones bajadas con Livan Server o subidas por Wi-Fi. Toca <strong>⋮</strong> en cualquiera para cambiar su género o eliminarla.</p>
+    <div class="row-gap">
+      <button class="btn-gold" id="btn-play-new">▶ Reproducir</button>
+      <button class="btn-ghost" id="btn-shuffle-new">Aleatorio</button>
+      <button class="btn-ghost" id="btn-refresh-new">Actualizar</button>
+    </div>
+  </div>
+
+  <div class="search-box local-box">
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#86efac" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+    <input id="dl-search-input" type="text" placeholder="Buscar solo en tus descargas..." />
+  </div>
+
+  <div id="new-tracks-list" class="track-list"></div>
+</section>
+
+<!-- ==================== 4C. APARTADO DEDICADO: PLAYLISTS ==================== -->
+<section id="view-playlists" class="view">
+  <div class="sub-nav-bar">
+    <button class="back-btn" id="btn-pl-back" aria-label="Volver">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M15 18l-6-6 6-6"/></svg>
+    </button>
+    <div style="flex:1;">
+      <h1 class="page-title" style="font-size:1.18rem;">Mis Playlists</h1>
+      <span style="font-size:0.72rem;color:var(--dim);">Colecciones personales VIP</span>
+    </div>
+    <button class="btn-gold" id="btn-new-pl-top" style="padding:7px 13px;font-size:0.73rem;">+ Nueva</button>
+  </div>
+
+  <div id="pl-section-home">
+    <div id="playlists-list"></div>
+  </div>
+
+  <div id="pl-detail-view" style="display:none;">
+    <div class="hero-banner">
+      <h2 id="pl-det-name">Playlist</h2>
+      <p id="pl-det-sub">0 canciones</p>
+      <div class="row-gap">
+        <button class="btn-gold" id="pl-det-play">▶ Reproducir</button>
+        <button class="btn-ghost" id="pl-det-shuffle">Aleatorio</button>
+        <button class="btn-ghost" id="pl-det-delete" style="color:#f87171;border-color:rgba(248,113,113,0.45);">Eliminar Playlist</button>
+      </div>
+    </div>
+    <div id="pl-det-tracks" class="track-list"></div>
+  </div>
+</section>
+
+<!-- ==================== 5. VIP STUDIO (HUB DE APARTADOS SEPARADOS) ==================== -->
+<section id="view-studio" class="view">
+  <div class="top-row">
+    <h1 class="page-title">VIP Studio</h1>
+    <span class="status-chip gold">★ LIVAN VIP</span>
+  </div>
+
+  <div class="vip-hero">
+    <div style="display:flex;align-items:center;gap:12px;">
+      <div class="brand-logo" style="width:52px;height:52px;border-radius:14px;"><img src="logo.png" alt="L" /></div>
+      <div>
+        <div class="brand-title" style="font-size:1.16rem;">USUARIO LIVAN VIP</div>
+        <div style="font-size:0.73rem;color:rgba(255,255,255,0.78);margin-top:2px;">LIVAN PREMIUM v6.1 · Reloj Galaxy Fit3 &amp; Atajos</div>
+      </div>
+    </div>
+    <div class="vip-stats">
+      <div class="vip-stat"><strong id="st-total">0</strong><span>Canciones</span></div>
+      <div class="vip-stat"><strong id="st-dl">0</strong><span>Descargas</span></div>
+      <div class="vip-stat"><strong id="st-genres">0</strong><span>Géneros</span></div>
+      <div class="vip-stat"><strong id="st-pl">0</strong><span>Playlists</span></div>
+    </div>
+  </div>
+
+  <div class="studio-item highlight" data-open="sub-watch">
+    <div class="studio-ico" style="background:rgba(29,185,84,0.18);color:#86efac;">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><rect x="6" y="5" width="12" height="14" rx="3"/><path d="M9 2h6M9 22h6M10 10l4 2-4 2z"/></svg>
+    </div>
+    <div class="studio-meta">
+      <strong>Samsung Galaxy Fit3 &amp; Atajos</strong>
+      <span id="hub-watch-sub">MediaSession activa · Gestos y accesos directos</span>
+    </div>
+    <span class="status-chip" id="hub-watch-chip"><span class="dot"></span><span id="hub-watch-txt">FIT3 ON</span></span>
+  </div>
+
+  <div class="studio-item highlight" id="studio-open-christian">
+    <div class="studio-ico" style="background:linear-gradient(135deg,rgba(229,190,83,0.28),rgba(30,64,175,0.3));color:var(--gold-hi);font-size:1.15rem;font-weight:900;">✝</div>
+    <div class="studio-meta">
+      <strong>Apartado Música Cristiana</strong>
+      <span id="hub-crist-sub">Alabanzas, adoración y gospel guardadas automáticamente</span>
+    </div>
+    <span style="color:var(--gold-hi);">›</span>
+  </div>
+
+  <div class="studio-item highlight" data-open="sub-livan">
+    <div class="studio-ico">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+    </div>
+    <div class="studio-meta">
+      <strong>Servidor Livan (YouTube → M4A HQ)</strong>
+      <span id="hub-livan-sub">Motor :8642 con detección automática de género</span>
+    </div>
+    <span class="status-chip off" id="hub-livan-chip"><span class="dot"></span><span id="hub-livan-txt">OFF</span></span>
+  </div>
+
+  <div class="studio-item" data-open="sub-eq">
+    <div class="studio-ico" style="background:rgba(29,185,84,0.16);color:#86efac;">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M2 14h4M10 12h4M18 16h4"/></svg>
+    </div>
+    <div class="studio-meta">
+      <strong>Ecualizador Hi-Fi &amp; Temporizador</strong>
+      <span>5 bandas nativas, BassBoost, Claridad y Sueño</span>
+    </div>
+    <span style="color:var(--dim);">›</span>
+  </div>
+
+  <div class="studio-item" data-open="sub-wifi">
+    <div class="studio-ico" style="background:rgba(56,189,248,0.15);color:#7dd3fc;">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M5 12.55a11 11 0 0 1 14.08 0M8.53 16.11a6 6 0 0 1 6.95 0M12 20h.01"/></svg>
+    </div>
+    <div class="studio-meta">
+      <strong>Servidor Wi-Fi Propio (Integrado)</strong>
+      <span id="hub-wifi-sub">Envía música desde PC u otro móvil sin Termux</span>
+    </div>
+    <span class="status-chip off" id="hub-wifi-chip"><span class="dot"></span><span id="hub-wifi-txt">OFF</span></span>
+  </div>
+
+  <div class="studio-item" data-open="sub-ext">
+    <div class="studio-ico" style="background:rgba(168,85,247,0.16);color:#d8b4fe;">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+    </div>
+    <div class="studio-meta">
+      <strong>Biblioteca de Servidor Externo / PC</strong>
+      <span>Explora y descarga música desde tu PC o túnel</span>
+    </div>
+    <span style="color:var(--dim);">›</span>
+  </div>
+
+  <div class="studio-item" data-open="sub-online">
+    <div class="studio-ico" style="background:rgba(244,63,94,0.16);color:#fda4af;">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+    </div>
+    <div class="studio-meta">
+      <strong>Catálogo Online Libre (Sin Servidor)</strong>
+      <span>Escucha previews oficiales iTunes sin encender Termux</span>
+    </div>
+    <span style="color:var(--dim);">›</span>
+  </div>
+</section>
+
+<!-- ==================== 5A. SUB-APARTADO: SERVIDOR LIVAN ==================== -->
+<section id="view-sub-livan" class="view">
+  <div class="sub-nav-bar">
+    <button class="back-btn" data-back="studio" aria-label="Volver"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M15 18l-6-6 6-6"/></svg></button>
+    <div><h1 class="page-title" style="font-size:1.15rem;">Servidor Livan (:8642)</h1><span style="font-size:0.72rem;color:var(--dim);">YouTube M4A HQ + Géneros</span></div>
+  </div>
+  <div class="srv-power-card" id="livan-srv-card">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+      <div>
+        <h3 style="font-size:1rem;font-weight:800;">Estado del Motor Livan</h3>
+        <p style="font-size:0.75rem;color:var(--dim);margin-top:3px;">Funciona en Termux (127.0.0.1:8642) o en tu PC por Wi-Fi.</p>
+      </div>
+      <span class="status-chip off" id="livan-card-badge"><span class="dot"></span><span id="livan-card-badge-txt">OFF</span></span>
+    </div>
+    <div class="row-gap">
+      <input id="livan-srv-url" class="dark-input" type="url" placeholder="http://127.0.0.1:8642" style="flex:1;" />
+      <button class="btn-gold" id="btn-ping-livan">Conectar</button>
+    </div>
+    <div class="row-gap">
+      <button class="btn-green" id="btn-livan-go-search">Ir a Explorar YouTube</button>
+      <button class="btn-ghost" id="btn-open-livan-web">Abrir Web Livan</button>
+      <button class="btn-ghost" id="btn-copy-livan-cmd">Copiar Cmd Termux</button>
+    </div>
+    <p id="livan-srv-info" style="font-size:0.73rem;color:#86efac;margin-top:10px;"></p>
+  </div>
+</section>
+
+<!-- ==================== 5B. SUB-APARTADO: SERVIDOR WI-FI PROPIO ==================== -->
+<section id="view-sub-wifi" class="view">
+  <div class="sub-nav-bar">
+    <button class="back-btn" data-back="studio" aria-label="Volver"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M15 18l-6-6 6-6"/></svg></button>
+    <div><h1 class="page-title" style="font-size:1.15rem;">Servidor Wi-Fi Propio</h1><span style="font-size:0.72rem;color:var(--dim);">Integrado dentro de LIVAN PREMIUM</span></div>
+  </div>
+  <div class="srv-power-card" id="srv-power-card">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+      <div>
+        <h3 style="font-size:1rem;font-weight:800;">Servidor Web Completo (:8090)</h3>
+        <p id="my-srv-desc" style="font-size:0.76rem;color:var(--dim);margin-top:3px;">Comparte TODA tu app por Wi-Fi a otros celulares sin instalar nada: escuchar y bajar tu música, buscar y descargar de YouTube, géneros y subir canciones.</p>
+      </div>
+      <button class="btn-gold" id="btn-toggle-my-srv">ENCENDER</button>
+    </div>
+    <div id="my-srv-urls" style="display:none;">
+      <div class="url-box" id="my-srv-lan">http://127.0.0.1:8090</div>
+      <div class="row-gap">
+        <button class="btn-ghost" id="btn-copy-srv">Copiar Enlace</button>
+        <button class="btn-green" id="btn-open-srv-web">Abrir Web LIVAN</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== 5C. SUB-APARTADO: ECUALIZADOR HI-FI ==================== -->
+<section id="view-sub-eq" class="view">
+  <div class="sub-nav-bar">
+    <button class="back-btn" data-back="studio" aria-label="Volver"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M15 18l-6-6 6-6"/></svg></button>
+    <div><h1 class="page-title" style="font-size:1.15rem;">Ecualizador Hi-Fi</h1><span style="font-size:0.72rem;color:var(--gold-hi);">Audio DSP Nativo Samsung A37</span></div>
+  </div>
+  <div class="panel">
+    <h3>Perfiles de Sonido</h3>
+    <p>Compatible con MP3, M4A, FLAC, AAC, OGG, OPUS, WAV y más.</p>
+    <div class="chips" id="eq-presets" style="margin-top:10px;">
+      <button class="chip active" data-preset="0">Estudio</button>
+      <button class="chip" data-preset="1">Bass Boost</button>
+      <button class="chip" data-preset="2">Pop</button>
+      <button class="chip" data-preset="3">Rock</button>
+      <button class="chip" data-preset="4">Electrónica</button>
+      <button class="chip" data-preset="5">Vocal</button>
+    </div>
+    <div id="eq-sliders"></div>
+    <div class="band-row" style="margin-top:12px;">
+      <span style="color:var(--gold-hi);font-weight:700;">Graves</span>
+      <input id="bass-slider" type="range" min="0" max="100" value="30" />
+    </div>
+    <div class="row-gap" style="justify-content:space-between;">
+      <span style="font-size:0.8rem;">Realce de Volumen / Claridad</span>
+      <button class="chip" id="btn-loudness">OFF</button>
+    </div>
+  </div>
+  <div class="panel">
+    <h3>Temporizador de Sueño</h3>
+    <p>Estado: <strong id="sleep-status" style="color:var(--gold-hi);">Apagado</strong></p>
+    <div class="chips" id="sleep-chips" style="margin-top:10px;">
+      <button class="chip" data-min="0">OFF</button>
+      <button class="chip" data-min="15">15m</button>
+      <button class="chip" data-min="30">30m</button>
+      <button class="chip" data-min="45">45m</button>
+      <button class="chip" data-min="60">60m</button>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== 5D. SUB-APARTADO: SERVIDOR EXTERNO ==================== -->
+<section id="view-sub-ext" class="view">
+  <div class="sub-nav-bar">
+    <button class="back-btn" data-back="studio" aria-label="Volver"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M15 18l-6-6 6-6"/></svg></button>
+    <div><h1 class="page-title" style="font-size:1.15rem;">Biblioteca de Servidor</h1><span style="font-size:0.72rem;color:var(--dim);">Livan PC / Termux / Túnel</span></div>
+  </div>
+  <div class="panel">
+    <h3>Conectar Biblioteca Remota</h3>
+    <p>Explora las canciones alojadas en tu servidor Livan (:8642) o AuraWave (:8090) y descárgalas a tu teléfono.</p>
+    <div class="row-gap">
+      <input id="ext-srv-url" class="dark-input" type="url" placeholder="http://127.0.0.1:8642 o https://..." style="flex:1;" />
+      <button class="btn-gold" id="btn-connect-ext">Conectar</button>
+    </div>
+    <p id="ext-srv-status" style="margin-top:8px;color:#86efac;"></p>
+  </div>
+  <div id="ext-srv-tracks" class="track-list"></div>
+</section>
+
+<!-- ==================== 5E. SUB-APARTADO: CATÁLOGO ONLINE LIBRE ==================== -->
+<section id="view-sub-online" class="view">
+  <div class="sub-nav-bar">
+    <button class="back-btn" data-back="studio" aria-label="Volver"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M15 18l-6-6 6-6"/></svg></button>
+    <div><h1 class="page-title" style="font-size:1.15rem;">Catálogo Online Libre</h1><span style="font-size:0.72rem;color:var(--dim);">Sin necesidad de encender servidor</span></div>
+  </div>
+  <div class="search-box">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#e5be53" stroke-width="2.3"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+    <input id="online-search-input" type="text" placeholder="Buscar previews oficiales iTunes..." />
+    <button class="btn-gold" id="btn-online-go" style="padding:7px 12px;font-size:0.72rem;">Buscar</button>
+  </div>
+  <div id="online-status" style="font-size:0.74rem;color:var(--dim);margin-bottom:8px;"></div>
+  <div id="online-results" class="track-list"></div>
+</section>
+
+<!-- ==================== 5F. SUB-APARTADO: RELOJ SAMSUNG FIT3 & ATAJOS ==================== -->
+<section id="view-sub-watch" class="view">
+  <div class="sub-nav-bar">
+    <button class="back-btn" data-back="studio" aria-label="Volver"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M15 18l-6-6 6-6"/></svg></button>
+    <div><h1 class="page-title" style="font-size:1.15rem;">Galaxy Fit3 &amp; Atajos</h1><span style="font-size:0.72rem;color:#86efac;">Control multimedia + navegación rápida</span></div>
+  </div>
+
+  <div class="watch-hero">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+      <div>
+        <h3 style="font-size:1rem;font-weight:900;">Controlador Samsung Galaxy Fit3</h3>
+        <p id="watch-sync-desc" style="font-size:0.75rem;color:rgba(255,255,255,0.82);margin-top:3px;">MediaSession nativa lista para Fit3, audífonos Bluetooth y pantalla de bloqueo.</p>
+      </div>
+      <span class="status-chip" id="watch-status-chip"><span class="dot"></span><span id="watch-status-txt">ACTIVO</span></span>
+    </div>
+    <div class="row-gap">
+      <button class="btn-gold" id="btn-watch-sync">Sincronizar ahora con Fit3</button>
+      <button class="btn-ghost" id="btn-watch-notif-perm" style="display:none;">Permitir Notificaciones</button>
+    </div>
+    <p style="font-size:0.72rem;color:var(--dim);margin-top:10px;line-height:1.45;">
+      <strong>En tu teléfono Samsung:</strong> abre <em>Galaxy Wearable → Ajustes de la pulsera → Pantalla / Notificaciones</em> y verifica que el <strong>Controlador multimedia</strong> esté activado. En cuanto suene una canción en LIVAN PREMIUM, podrás pausar, cambiar tema y subir/bajar volumen desde tu Fit3.<br/>
+      <strong>Audífonos con cable:</strong> 1 clic = Play/Pausa · 2 clics = Siguiente · 3 clics = Anterior · Desconectar cable = Pausa automática.
+    </p>
+  </div>
+
+  <div class="panel">
+    <h3>Atajos en Pantalla de Inicio y Panel Rápido</h3>
+    <p>Fija accesos directos de 1 toque en tu pantalla de inicio Samsung, o mantén presionado el ícono de LIVAN PREMIUM. También puedes añadir el botón <strong>"LIVAN Play"</strong> deslizando el panel superior de notificaciones (Editar botones).</p>
+    <div class="sc-grid" style="margin-top:12px;margin-bottom:0;">
+      <button class="sc-card-btn gold" data-pin="shuffle"><span>🔀</span><div>Aleatorio VIP<small>Fijar en inicio</small></div></button>
+      <button class="sc-card-btn" data-pin="toggle"><span>⏯</span><div>Play / Pausa<small>Fijar en inicio</small></div></button>
+      <button class="sc-card-btn" data-pin="favs"><span>♥</span><div>Favoritas<small>Fijar en inicio</small></div></button>
+      <button class="sc-card-btn" data-pin="youtube"><span>▶</span><div>Buscar YouTube<small>Fijar en inicio</small></div></button>
+      <button class="sc-card-btn" data-pin="downloads"><span>⬇</span><div>Descargas<small>Fijar en inicio</small></div></button>
+      <button class="sc-card-btn" id="btn-open-sc-modal-from-watch"><span>⚡</span><div>Menú Atajos<small>Probar ahora</small></div></button>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h3>Gestos y Atajos de Navegación</h3>
+    <div class="toggle-row">
+      <div><strong>Botón rápido flotante ⚡</strong><span>Acceso de 1 toque para saltar a cualquier apartado o acción</span></div>
+      <button class="chip active" id="tog-fab">ON</button>
+    </div>
+    <div class="toggle-row">
+      <div><strong>Deslizar para cambiar de pestaña</strong><span>Desliza izquierda o derecha entre Inicio, YouTube, Géneros, Mi Música y Studio</span></div>
+      <button class="chip active" id="tog-tab-swipe">ON</button>
+    </div>
+    <div class="toggle-row">
+      <div><strong>Gestos en Reproductor y Mini-Player</strong><span>Desliza portada/barra para cambiar canción · Doble toque izquierda/derecha (-10s / +10s)</span></div>
+      <button class="chip active" id="tog-player-gestures">ON</button>
+    </div>
+    <div class="toggle-row">
+      <div><strong>Doble toque en barra inferior</strong><span>YouTube / Mi Música abre buscador · Inicio sube arriba · Studio abre Ecualizador</span></div>
+      <button class="chip active" id="tog-dbl-nav">ON</button>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== FLOATING QUICK SHORTCUTS BUTTON ==================== -->
+<button class="quick-fab" id="quick-fab" type="button" aria-label="Atajos Rápidos">
+  <svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/></svg>
+</button>
+
+<!-- ==================== MINI PLAYER ==================== -->
+<div class="mini-player" id="mini-player">
+  <div class="mini-inner">
+    <div class="mini-art" id="mini-art">L</div>
+    <div class="mini-meta" id="mini-open">
+      <div class="mini-title" id="mini-title">LIVAN PREMIUM</div>
+      <div class="mini-artist" id="mini-artist">Usuario LIVAN VIP</div>
+    </div>
+    <div class="mini-ctrl-group">
+      <button class="mini-ctrl-btn" id="mini-prev" aria-label="Anterior">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor"><rect x="4" y="6" width="2.6" height="12"/><polygon points="19,6 8,12 19,18"/></svg>
+      </button>
+      <button class="mini-ctrl-btn" id="mini-play" style="color:var(--gold-hi);width:36px;height:36px;" aria-label="Play/Pausa">
+        <svg id="mini-play-ico" width="25" height="25" viewBox="0 0 24 24" fill="currentColor"><polygon points="6,4 20,12 6,20"/></svg>
+      </button>
+      <button class="mini-ctrl-btn" id="mini-next" aria-label="Siguiente">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor"><polygon points="5,6 16,12 5,18"/><rect x="17.4" y="6" width="2.6" height="12"/></svg>
+      </button>
+    </div>
+  </div>
+  <div class="mini-progress"><div class="mini-progress-fill" id="mini-prog-fill"></div></div>
+</div>
+
+<!-- ==================== 5-TAB BOTTOM NAV ==================== -->
+<nav class="bottom-nav">
+  <button class="nav-tab active" data-view="home">
+    <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+    <span>Inicio</span>
+  </button>
+  <button class="nav-tab" data-view="explore">
+    <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+    <span>YouTube</span>
+  </button>
+  <button class="nav-tab" data-view="genres">
+    <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+    <span>Géneros</span>
+  </button>
+  <button class="nav-tab" data-view="library">
+    <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+    <span>Mi Música</span>
+  </button>
+  <button class="nav-tab" data-view="studio">
+    <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l2.9 6.2L22 9.2l-5 4.9 1.2 6.9L12 17.8 5.8 21 7 14.1 2 9.2l7.1-1z"/></svg>
+    <span>VIP Studio</span>
+  </button>
+</nav>
+
+<!-- ==================== FULLSCREEN NOW PLAYING ==================== -->
+<div class="np-sheet" id="np-sheet">
+  <div class="np-top">
+    <button class="ctrl-btn" id="np-close" aria-label="Cerrar">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 9l6 6 6-6"/></svg>
+    </button>
+    <div class="np-top-mid">
+      <small id="np-source">LIVAN PREMIUM · SIN CONEXIÓN</small>
+      <strong id="np-quality-pill">HI-FI</strong>
+    </div>
+    <button class="ctrl-btn" id="np-open-eq" aria-label="Ecualizador">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M2 14h4M10 12h4M18 16h4"/></svg>
+    </button>
+  </div>
+
+  <div class="np-art-wrap" id="np-art">L</div>
+  <div class="np-quick-row">
+    <button class="np-mini-pill" id="np-rw10" type="button">↺ -10s</button>
+    <button class="np-mini-pill" id="np-open-queue" type="button">☰ Cola</button>
+    <button class="np-mini-pill" id="np-sleep-quick" type="button">⏱ Sueño</button>
+    <button class="np-mini-pill" id="np-ff10" type="button">+10s ↻</button>
+  </div>
+  <div class="spectrum" id="spectrum"></div>
+
+  <div>
+    <div class="np-info-row">
+      <div style="min-width:0;flex:1;">
+        <h1 id="np-title">LIVAN PREMIUM</h1>
+        <p id="np-artist">Usuario LIVAN VIP</p>
+      </div>
+      <button class="tr-act" id="np-fav" style="width:42px;height:42px;">
+        <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21.3l7.8-7.8 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg>
+      </button>
+    </div>
+
+    <div class="scrubber">
+      <input id="np-seek" type="range" min="0" max="1000" value="0" />
+      <div class="time-row"><span id="np-cur">0:00</span><span id="np-dur">0:00</span></div>
+    </div>
+
+    <div class="np-controls">
+      <button class="ctrl-btn" id="np-shuffle" aria-label="Aleatorio">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>
+      </button>
+      <button class="ctrl-btn" id="np-prev" aria-label="Anterior">
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor"><rect x="4" y="5" width="3" height="14"/><polygon points="20,5 8,12 20,19"/></svg>
+      </button>
+      <button class="big-play" id="np-play" aria-label="Play/Pausa">
+        <svg id="np-play-ico" width="30" height="30" viewBox="0 0 24 24" fill="currentColor"><polygon points="6,4 20,12 6,20"/></svg>
+      </button>
+      <button class="ctrl-btn" id="np-next" aria-label="Siguiente">
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor"><polygon points="4,5 16,12 4,19"/><rect x="17" y="5" width="3" height="14"/></svg>
+      </button>
+      <button class="ctrl-btn" id="np-repeat" aria-label="Repetir">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M17 1l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 23l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+      </button>
+    </div>
+
+    <div class="np-foot">
+      <button class="btn-ghost" id="np-add-pl" style="padding:6px 12px;font-size:0.72rem;">+ Playlist</button>
+      <span id="np-genre-pill" class="q-tag genre" style="font-size:0.66rem;padding:4px 9px;">HI-FI</span>
+      <span id="np-sleep-pill" style="font-size:0.7rem;color:var(--gold-hi);"></span>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== TRACK OPTIONS & DELETE MODAL ==================== -->
+<div class="modal-bg" id="opt-modal">
+  <div class="modal-sheet">
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;">
+      <div class="tr-art" id="opt-art" style="width:52px;height:52px;">L</div>
+      <div style="flex:1;min-width:0;">
+        <div id="opt-title" style="font-size:0.96rem;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Canción</div>
+        <div id="opt-sub" style="font-size:0.74rem;color:var(--dim);margin-top:2px;">Artista · Género</div>
+      </div>
+      <button class="btn-ghost" id="opt-close" style="padding:6px 11px;">Cerrar</button>
+    </div>
+
+    <div id="opt-main-actions">
+      <button class="sheet-action" id="opt-add-pl"><span>＋</span><span>Añadir a una Playlist</span></button>
+      <button class="sheet-action" id="opt-change-genre"><span>🏷</span><span>Cambiar Género (<strong id="opt-cur-genre" style="color:var(--gold-hi);">Otros</strong>)</span></button>
+      <button class="sheet-action danger" id="opt-delete-btn"><span>🗑</span><span>Eliminar canción del teléfono</span></button>
+    </div>
+
+    <div id="opt-genre-picker" style="display:none;">
+      <p style="font-size:0.78rem;color:var(--dim);margin-bottom:8px;">Elige el género donde quieres guardar esta canción:</p>
+      <div class="genre-pill-grid" id="opt-genre-pills"></div>
+      <div class="row-gap"><button class="btn-ghost" id="opt-genre-cancel">Volver</button></div>
+    </div>
+
+    <div id="opt-delete-confirm" style="display:none;">
+      <div class="panel" style="border-color:rgba(239,68,68,0.5);background:rgba(239,68,68,0.08);">
+        <h3 style="color:#fca5a5;">¿Eliminar permanentemente?</h3>
+        <p id="opt-del-name" style="margin-top:4px;color:#fff;"></p>
+        <p style="margin-top:4px;">Se borrará el archivo de audio del almacenamiento de tu teléfono.</p>
+        <div class="row-gap">
+          <button class="btn-danger" id="opt-del-yes">Sí, eliminar ahora</button>
+          <button class="btn-ghost" id="opt-del-no">Cancelar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== PLAYLIST PICKER / CREATOR MODAL ==================== -->
+<div class="modal-bg" id="pl-modal">
+  <div class="modal-sheet">
+    <div class="top-row" style="margin-bottom:10px;">
+      <h3 id="pl-modal-title" style="font-size:1.02rem;font-weight:800;">Playlists</h3>
+      <button class="btn-ghost" id="pl-modal-close" style="padding:6px 12px;">Cerrar</button>
+    </div>
+    <div class="row-gap" style="margin-top:0;margin-bottom:14px;">
+      <input id="pl-modal-input" class="dark-input" type="text" placeholder="Nombre de nueva playlist..." style="flex:1;" />
+      <button class="btn-gold" id="pl-modal-create">Crear</button>
+    </div>
+    <div id="pl-modal-list"></div>
+  </div>
+</div>
+
+<!-- ==================== QUICK SHORTCUTS COMMAND MODAL ==================== -->
+<div class="modal-bg" id="shortcuts-modal">
+  <div class="modal-sheet">
+    <div class="top-row" style="margin-bottom:10px;">
+      <div>
+        <h3 style="font-size:1.04rem;font-weight:900;color:var(--gold-hi);">⚡ Atajos Rápidos LIVAN</h3>
+        <span style="font-size:0.7rem;color:var(--dim);">Muévete y controla todo con 1 toque</span>
+      </div>
+      <button class="btn-ghost" id="sc-modal-close" style="padding:6px 12px;">Cerrar</button>
+    </div>
+
+    <div style="font-size:0.7rem;font-weight:800;color:var(--dim);text-transform:uppercase;letter-spacing:0.08em;margin:6px 0 8px;">Uso normal instantáneo</div>
+    <div class="sc-grid">
+      <button class="sc-card-btn gold" data-sc="toggle"><span>⏯</span><div>Play / Pausa<small>Control actual</small></div></button>
+      <button class="sc-card-btn gold" data-sc="shuffle"><span>🔀</span><div>Aleatorio VIP<small>Mezclar toda tu música</small></div></button>
+      <button class="sc-card-btn" data-sc="prev"><span>⏮</span><div>Anterior<small>Canción previa</small></div></button>
+      <button class="sc-card-btn" data-sc="next"><span>⏭</span><div>Siguiente<small>Saltar canción</small></div></button>
+      <button class="sc-card-btn" data-sc="queue"><span>☰</span><div>Cola actual<small>Ver qué sigue</small></div></button>
+      <button class="sc-card-btn" data-sc="sleep"><span>⏱</span><div>Temporizador<small>Ciclar 15/30/45/60m</small></div></button>
+    </div>
+
+    <div style="font-size:0.7rem;font-weight:800;color:var(--dim);text-transform:uppercase;letter-spacing:0.08em;margin:10px 0 8px;">Moverme rápido a...</div>
+    <div class="sc-grid" style="margin-bottom:4px;">
+      <button class="sc-card-btn" data-sc="home"><span>🏠</span><div>Inicio<small>Resumen VIP</small></div></button>
+      <button class="sc-card-btn" data-sc="search-local"><span>🔍</span><div>Buscar Local<small>Tu teléfono</small></div></button>
+      <button class="sc-card-btn" data-sc="youtube"><span>▶</span><div>Buscar YouTube<small>Bajar M4A HQ</small></div></button>
+      <button class="sc-card-btn" data-sc="favs"><span>♥</span><div>Favoritas<small>Tus me gusta</small></div></button>
+      <button class="sc-card-btn" data-sc="downloads"><span>⬇</span><div>Descargas<small>Música nueva</small></div></button>
+      <button class="sc-card-btn" data-sc="genres"><span>🎵</span><div>Mis Géneros<small>Por estilo</small></div></button>
+      <button class="sc-card-btn" data-sc="playlists"><span>📑</span><div>Playlists<small>Mis listas</small></div></button>
+      <button class="sc-card-btn" data-sc="eq"><span>🎚</span><div>Ecualizador<small>Audio Hi-Fi</small></div></button>
+      <button class="sc-card-btn" data-sc="watch" style="grid-column:1/-1;border-color:rgba(29,185,84,0.45);"><span>⌚</span><div>Samsung Galaxy Fit3 &amp; Atajos<small>Sincronizar reloj y fijar iconos en inicio</small></div></button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== ACTIVE QUEUE MODAL ==================== -->
+<div class="modal-bg" id="queue-modal">
+  <div class="modal-sheet">
+    <div class="top-row" style="margin-bottom:10px;">
+      <div>
+        <h3 style="font-size:1.02rem;font-weight:900;">Cola de Reproducción</h3>
+        <span id="queue-modal-sub" style="font-size:0.72rem;color:var(--dim);">0 canciones en cola</span>
+      </div>
+      <button class="btn-ghost" id="queue-modal-close" style="padding:6px 12px;">Cerrar</button>
+    </div>
+    <div id="queue-modal-list" class="track-list"></div>
+  </div>
+</div>
+
+<script>
+const Native = window.AuraNative || null;
+let localTracks = [];
+let extServerTracks = [];
+let onlineSearchTracks = [];
+let livanSearchTracks = [];
+let favIds = new Set();
+let recentIds = [];
+let playlists = [];
+let artMap = {};
+let libFilter = 'all';
+let libRenderLimit = 50;
+let genreScope = 'all';
+let activeGenreName = '';
+let openPlaylistIndex = -1;
+let pickerTrackId = null;
+let activeOptionTrack = null;
+let myServerStatus = { running: false, lanUrl: 'http://127.0.0.1:8090', localUrl: 'http://127.0.0.1:8090' };
+let livanServerOnline = false;
+let livanServerUrl = 'http://127.0.0.1:8642';
+let currentState = {};
+let lastPolledKey = '';
+let seeking = false;
+const httpCallbacks = {};
+
+const ALL_GENRES = [
+  'Música Cristiana', 'Salsa', 'Bachata', 'Merengue', 'Dembow', 'Reggaetón',
+  'Cumbia', 'Vallenato', 'Regional & Corridos', 'Bolero & Balada',
+  'Cuarteto, RKT & Brasil', 'Trap & Rap', 'Electrónica',
+  'Rock & Alternativo', 'Pop', 'Lo-Fi & Chill', 'Otros'
+];
+
+const FEATURED_LATIN_GENRES = [
+  'Música Cristiana', 'Salsa', 'Bachata', 'Merengue', 'Dembow', 'Reggaetón',
+  'Cumbia', 'Vallenato', 'Regional & Corridos', 'Bolero & Balada', 'Cuarteto, RKT & Brasil'
+];
+
+const GENRE_STYLES = {
+  'Música Cristiana': 'linear-gradient(135deg,#1d4ed8 0%,#1e1b4b 55%,#b4881f 100%)',
+  'Salsa': 'linear-gradient(135deg,#dc2626,#450a0a)',
+  'Bachata': 'linear-gradient(135deg,#9f1239,#3b0718)',
+  'Merengue': 'linear-gradient(135deg,#0d9488,#042f2e)',
+  'Dembow': 'linear-gradient(135deg,#ea580c,#431407)',
+  'Reggaetón': 'linear-gradient(135deg,#7c3aed,#2e1065)',
+  'Cumbia': 'linear-gradient(135deg,#ca8a04,#422006)',
+  'Vallenato': 'linear-gradient(135deg,#059669,#064e3b)',
+  'Regional & Corridos': 'linear-gradient(135deg,#15803d,#052e16)',
+  'Bolero & Balada': 'linear-gradient(135deg,#be185d,#3b0724)',
+  'Cuarteto, RKT & Brasil': 'linear-gradient(135deg,#0284c7,#064e3b)',
+  'Trap & Rap': 'linear-gradient(135deg,#b45309,#271506)',
+  'Electrónica': 'linear-gradient(135deg,#0369a1,#082f49)',
+  'Rock & Alternativo': 'linear-gradient(135deg,#52525b,#18181b)',
+  'Pop': 'linear-gradient(135deg,#a21caf,#3b0764)',
+  'Lo-Fi & Chill': 'linear-gradient(135deg,#4338ca,#1e1b4b)',
+  'Otros': 'linear-gradient(135deg,#334155,#0f172a)'
+};
+
+const PALETTES = [
+  ['#c99a2e', '#2c2008'], ['#1db954', '#0b381d'], ['#7c3aed', '#250d52'],
+  ['#e11d48', '#420718'], ['#0284c7', '#072a42'], ['#ea580c', '#3d1306']
+];
+
+function hashCode(s) {
+  let h = 0;
+  for (let i = 0; i < (s || '').length; i++) h = ((h << 5) - h + s.charCodeAt(i)) | 0;
+  return Math.abs(h);
+}
+function trackGradient(t) {
+  const pair = PALETTES[hashCode((t && (t.title || t.id)) || 'L') % PALETTES.length];
+  return 'linear-gradient(135deg,' + pair[0] + ',' + pair[1] + ')';
+}
+function trackTint(t) { return PALETTES[hashCode((t && (t.title || t.id)) || 'L') % PALETTES.length][1]; }
+
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.style.display = 'block';
+  clearTimeout(window.__t);
+  window.__t = setTimeout(() => { el.style.display = 'none'; }, 3100);
+}
+
+function getPref(k, def) { return Native ? Native.getPref(k, def) : (localStorage.getItem(k) || def); }
+function setPref(k, v) { if (Native) Native.setPref(k, v); else localStorage.setItem(k, v); }
+function fmtTime(ms) {
+  const s = Math.max(0, Math.floor((ms || 0) / 1000));
+  return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+}
+
+function nativeFetchJson(url) {
+  return new Promise((resolve, reject) => {
+    if (Native && typeof Native.httpGet === 'function') {
+      const id = 'r_' + Date.now() + '_' + Math.random().toString(36).slice(2);
+      httpCallbacks[id] = (ok, code, body) => {
+        if (!ok) return reject(new Error(body || ('HTTP ' + code)));
+        try { resolve(JSON.parse(body)); } catch (e) { reject(e); }
+      };
+      Native.httpGet(id, url);
+    } else {
+      fetch(url).then((r) => r.json()).then(resolve).catch(reject);
+    }
+  });
+}
+
+window.__onNativeHttp = (id, ok, code, body) => {
+  const cb = httpCallbacks[id];
+  delete httpCallbacks[id];
+  if (cb) cb(ok, code, body);
+};
+
+function loadMeta() {
+  try { favIds = new Set(JSON.parse(getPref('favs', '[]'))); } catch { favIds = new Set(); }
+  try { recentIds = JSON.parse(getPref('recent', '[]')); } catch { recentIds = []; }
+  try { playlists = JSON.parse(getPref('playlists', '[]')); } catch { playlists = []; }
+  livanServerUrl = (getPref('livan_server_url', 'http://127.0.0.1:8642') || 'http://127.0.0.1:8642').replace(/\/+$/, '');
+  document.getElementById('livan-srv-url').value = livanServerUrl;
+  document.getElementById('ext-srv-url').value = getPref('ext_server_url', livanServerUrl);
+}
+function saveMeta() {
+  setPref('favs', JSON.stringify(Array.from(favIds)));
+  setPref('recent', JSON.stringify(recentIds.slice(0, 24)));
+  setPref('playlists', JSON.stringify(playlists));
+}
+
+const artRequestedIds = new Set();
+let artPendingQueue = [];
+let artBatchTimer = null;
+
+function flushArtBatch() {
+  artBatchTimer = null;
+  if (!Native || !artPendingQueue.length) return;
+  const batch = artPendingQueue.splice(0, 16);
+  batch.forEach((t) => {
+    if (!t || !t.id || artMap[t.id]) return;
+    try {
+      Native.requestTrackArt(t.id, t.uri || '', t.title || '', t.artist || '');
+    } catch {}
+  });
+  if (artPendingQueue.length) {
+    artBatchTimer = setTimeout(flushArtBatch, 260);
+  }
+}
+
+function requestArtFor(tracks, prioritize = false) {
+  if (!Native || !Array.isArray(tracks) || !tracks.length) return;
+  const fresh = [];
+  tracks.forEach((t) => {
+    if (!t || !t.id) return;
+    if (t.artUrl) { artMap[t.id] = t.artUrl; return; }
+    if (artMap[t.id]) return;
+    if (artRequestedIds.has(t.id)) return;
+    artRequestedIds.add(t.id);
+    fresh.push(t);
+  });
+  if (!fresh.length) return;
+  if (prioritize) {
+    artPendingQueue = fresh.concat(artPendingQueue);
+  } else {
+    artPendingQueue.push(...fresh);
+  }
+  if (!artBatchTimer) {
+    flushArtBatch();
+  }
+}
+
+function renderArtHtml(t) {
+  const art = (t && t.artUrl) || (t && artMap[t.id]);
+  if (art) return '<img src="' + art + '" loading="lazy" alt="" />';
+  return '<span class="art-letter">' + ((t && t.title) || 'L')[0].toUpperCase() + '</span>';
+}
+
+function applyTrackArtToDom(id, dataUrl) {
+  if (!id || !dataUrl) return;
+  const safeSel = typeof CSS !== 'undefined' && CSS.escape ? CSS.escape(id) : id.replace(/"/g, '\\"');
+  document.querySelectorAll('[data-art-tid="' + safeSel + '"]').forEach((box) => {
+    let img = box.querySelector('img');
+    if (!img) {
+      const letter = box.querySelector('.art-letter');
+      if (letter) letter.remove();
+      img = document.createElement('img');
+      img.alt = '';
+      img.loading = 'lazy';
+      box.insertBefore(img, box.firstChild);
+    }
+    if (img.src !== dataUrl) img.src = dataUrl;
+  });
+}
+
+function playFromList(list, index, forceShuffle = false) {
+  if (!list || !list.length) return;
+  const safeIdx = Math.max(0, Math.min(index, list.length - 1));
+  const chosen = list[safeIdx];
+  if (chosen) {
+    recentIds = [chosen.id, ...recentIds.filter((x) => x !== chosen.id)].slice(0, 24);
+    saveMeta();
+    if (chosen.artUrl) artMap[chosen.id] = chosen.artUrl;
+    else if (Native) Native.requestTrackArt(chosen.id, chosen.uri || '', chosen.title || '', chosen.artist || '');
+  }
+  if (Native) {
+    if (forceShuffle && typeof Native.playQueueShuffled === 'function') {
+      Native.playQueueShuffled(JSON.stringify(list), safeIdx);
+    } else {
+      if (forceShuffle) Native.setShuffle(true);
+      Native.playQueue(JSON.stringify(list), safeIdx);
+    }
+  }
+  renderHome();
+}
+
+function getNewDownloadedTracks() {
+  return localTracks.filter((t) => t.downloaded).sort((a, b) => (b.dateAdded || 0) - (a.dateAdded || 0));
+}
+
+function normalizeGenreAlias(g) {
+  if (!g) return 'Otros';
+  if (g === 'Cristiana & Gospel') return 'Música Cristiana';
+  if (g === 'Balada & Romántica') return 'Bolero & Balada';
+  return g;
+}
+
+function getGroupedGenres(onlyDownloaded) {
+  const src = onlyDownloaded ? getNewDownloadedTracks() : localTracks;
+  const map = {};
+  FEATURED_LATIN_GENRES.forEach((g) => { map[g] = []; });
+  src.forEach((t) => {
+    const g = normalizeGenreAlias(t.genre);
+    if (!map[g]) map[g] = [];
+    map[g].push(t);
+  });
+  return Object.entries(map).sort((a, b) => {
+    if (a[0] === 'Música Cristiana') return -1;
+    if (b[0] === 'Música Cristiana') return 1;
+    if (a[0] === 'Otros') return 1;
+    if (b[0] === 'Otros') return -1;
+    if (b[1].length !== a[1].length) return b[1].length - a[1].length;
+    return ALL_GENRES.indexOf(a[0]) - ALL_GENRES.indexOf(b[0]);
+  });
+}
+
+function scanLibrary() {
+  if (!Native) return;
+  document.getElementById('perm-card').style.display = Native.hasAudioPermission() ? 'none' : 'block';
+  try { localTracks = JSON.parse(Native.scanLocalMusic() || '[]'); } catch { localTracks = []; }
+  const dlCount = getNewDownloadedTracks().length;
+  const genreCount = getGroupedGenres(false).length;
+
+  document.getElementById('lib-subtitle').textContent = localTracks.length + ' canciones offline · Sin WhatsApp';
+  document.getElementById('tile-dl-count').textContent = dlCount + ' nuevas';
+  document.getElementById('tile-pl-count').textContent = playlists.length + ' listas';
+  document.getElementById('st-total').textContent = localTracks.length;
+  document.getElementById('st-dl').textContent = dlCount;
+  document.getElementById('st-genres').textContent = genreCount;
+  document.getElementById('st-pl').textContent = playlists.length;
+
+  requestArtFor(localTracks);
+  renderHome();
+  renderGenresView();
+  if (activeGenreName) renderGenreDetail(activeGenreName);
+  renderDownloadsView();
+  renderLibrary();
+  renderPlaylistsView();
+}
+
+function renderHome() {
+  const quickPool = [];
+  recentIds.forEach((id) => {
+    const f = localTracks.find((t) => t.id === id);
+    if (f && !quickPool.includes(f)) quickPool.push(f);
+  });
+  for (const t of localTracks) {
+    if (quickPool.length >= 6) break;
+    if (!quickPool.includes(t)) quickPool.push(t);
+  }
+  const qg = document.getElementById('quick-grid');
+  qg.innerHTML = '';
+  quickPool.forEach((t) => {
+    const card = document.createElement('div');
+    card.className = 'quick-card';
+    card.innerHTML = '<div class="quick-art" style="background:' + trackGradient(t) + '">' + renderArtHtml(t) + '</div><div class="quick-title"></div>';
+    card.querySelector('.quick-art').dataset.artTid = t.id || '';
+    card.querySelector('.quick-title').textContent = t.title;
+    card.onclick = () => playFromList(localTracks, localTracks.indexOf(t));
+    qg.appendChild(card);
+  });
+
+  const newTracks = getNewDownloadedTracks();
+  renderCarousel('carousel-new', newTracks.length ? newTracks : localTracks.slice(0, 12), newTracks.length > 0, newTracks.length ? newTracks : localTracks);
+
+  // Top genres mini carousel
+  const cg = document.getElementById('carousel-genres');
+  cg.innerHTML = '';
+  getGroupedGenres(false).slice(0, 8).forEach(([gName, tracks]) => {
+    const c = document.createElement('div');
+    c.className = 'genre-card genre-card-mini';
+    c.style.background = GENRE_STYLES[gName] || GENRE_STYLES['Otros'];
+    const sampleArt = tracks.map((x) => artMap[x.id]).find(Boolean);
+    c.innerHTML = '<h3></h3><p>' + tracks.length + ' pistas</p>' + (sampleArt ? '<img class="genre-thumb-deco" src="' + sampleArt + '" />' : '');
+    c.querySelector('h3').textContent = gName;
+    c.onclick = () => openGenreDetail(gName);
+    cg.appendChild(c);
+  });
+
+  const recTracks = recentIds.map((id) => localTracks.find((t) => t.id === id)).filter(Boolean);
+  const showRec = recTracks.length ? recTracks : localTracks.slice(0, 12);
+  document.getElementById('recent-count').textContent = localTracks.length + ' canciones en total';
+  // Al tocar una canción reciente o del mix, encolar TODA la biblioteca para que Aleatorio use todas tus canciones
+  renderCarousel('carousel-recent', showRec, false, localTracks);
+
+  renderTrackRows('home-mix-list', localTracks.slice(0, 16), { fullQueue: localTracks });
+}
+
+function renderCarousel(elId, tracks, markNew, fullQueueOverride) {
+  const wrap = document.getElementById(elId);
+  wrap.innerHTML = '';
+  const targetQueue = (fullQueueOverride && fullQueueOverride.length) ? fullQueueOverride : tracks;
+  tracks.slice(0, 14).forEach((t, idx) => {
+    const c = document.createElement('div');
+    c.className = 'album-card';
+    c.innerHTML =
+      '<div class="album-cover" style="background:' + trackGradient(t) + '">' + renderArtHtml(t) +
+      (markNew ? '<span class="badge-new">NUEVA</span>' : '') +
+      '<span class="badge-q">' + (t.genre && t.genre !== 'Otros' ? t.genre : (t.quality || 'HQ')) + '</span></div>' +
+      '<div class="album-name"></div><div class="album-sub"></div>';
+    c.querySelector('.album-cover').dataset.artTid = t.id || '';
+    c.querySelector('.album-name').textContent = t.title;
+    c.querySelector('.album-sub').textContent = t.artist;
+    c.onclick = () => {
+      const realIdx = targetQueue.findIndex((x) => x.id === t.id);
+      playFromList(targetQueue, realIdx >= 0 ? realIdx : idx);
+    };
+    wrap.appendChild(c);
+  });
+}
+
+function renderGenresView() {
+  const groups = getGroupedGenres(genreScope === 'downloaded');
+  const wrap = document.getElementById('genres-grid');
+  wrap.innerHTML = '';
+  if (!groups.length) {
+    wrap.innerHTML = '<div class="panel" style="grid-column:1/-1;"><h3>Aún no hay música aquí</h3><p>Descarga canciones desde <strong>YouTube</strong> y LIVAN PREMIUM las agrupará automáticamente en su género (Bachata, Dembow, Reggaetón, Salsa...).</p></div>';
+    return;
+  }
+  groups.forEach(([gName, tracks]) => {
+    const card = document.createElement('div');
+    card.className = 'genre-card';
+    card.style.background = GENRE_STYLES[gName] || GENRE_STYLES['Otros'];
+    if (gName === 'Música Cristiana') {
+      card.style.gridColumn = '1 / -1';
+      card.style.borderColor = 'rgba(229,190,83,0.6)';
+    }
+    const sampleArt = tracks.map((x) => artMap[x.id]).find(Boolean);
+    const labelName = gName === 'Música Cristiana' ? '✝ Música Cristiana' : gName;
+    const subTxt = tracks.length
+      ? (tracks.length + (tracks.length === 1 ? ' canción' : ' canciones'))
+      : 'Toca para buscar y bajar en YouTube';
+    card.innerHTML =
+      '<h3></h3>' +
+      '<p>' + subTxt + '</p>' +
+      (sampleArt ? '<img class="genre-thumb-deco" src="' + sampleArt + '" />' : '');
+    card.querySelector('h3').textContent = labelName;
+    card.onclick = () => openGenreDetail(gName);
+    wrap.appendChild(card);
+  });
+}
+
+function openGenreDetail(gName) {
+  activeGenreName = gName;
+  document.getElementById('gd-filter-input').value = '';
+  renderGenreDetail(gName);
+  switchView('genre-detail', 'genres');
+}
+
+function renderGenreDetail(gName) {
+  const src = genreScope === 'downloaded' ? getNewDownloadedTracks() : localTracks;
+  const q = (document.getElementById('gd-filter-input').value || '').trim().toLowerCase();
+  const tracks = src.filter((t) => normalizeGenreAlias(t.genre) === gName && (!q || t.title.toLowerCase().includes(q) || (t.artist || '').toLowerCase().includes(q)));
+
+  const displayName = gName === 'Música Cristiana' ? '✝ Música Cristiana' : gName;
+  document.getElementById('gd-title').textContent = displayName;
+  document.getElementById('gd-sub').textContent = tracks.length + ' canciones en ' + gName;
+  document.getElementById('gd-hero').style.background = GENRE_STYLES[gName] || GENRE_STYLES['Otros'];
+  document.getElementById('gd-hero-name').textContent = displayName;
+  document.getElementById('gd-hero-desc').textContent = gName === 'Música Cristiana'
+    ? 'Tu espacio dedicado de alabanzas, adoración y música cristiana sin internet. Cada canción cristiana que bajes de YouTube se guarda aquí automáticamente.'
+    : 'Todas tus canciones clasificadas automáticamente en este género, listas sin internet.';
+  document.getElementById('gd-play').onclick = () => tracks.length ? playFromList(tracks, 0) : toast('Aún no hay canciones — toca "Buscar más en YouTube"');
+  document.getElementById('gd-shuffle').onclick = () => {
+    if (!tracks.length) return;
+    playFromList(tracks, Math.floor(Math.random() * tracks.length), true);
+    toast('🔀 Mezclando ' + tracks.length + ' canciones sin repetir');
+  };
+  document.getElementById('gd-search-yt').onclick = () => {
+    const ytMap = {
+      'Música Cristiana': 'musica cristiana adoracion alabanzas',
+      'Salsa': 'salsa romantica y brava exitos',
+      'Bachata': 'bachata dominicana exitos',
+      'Merengue': 'merengue dominicano clasico y tipico',
+      'Dembow': 'dembow dominicano 2026',
+      'Reggaetón': 'reggaeton exitos 2026',
+      'Cumbia': 'cumbia colombiana y mexicana exitos',
+      'Vallenato': 'vallenato romantico exitos',
+      'Regional & Corridos': 'corridos tumbados banda exitos',
+      'Bolero & Balada': 'boleros y baladas romanticas',
+      'Cuarteto, RKT & Brasil': 'cuarteto rkt samba pagode exitos'
+    };
+    const query = ytMap[gName] || (gName + ' musica');
+    switchView('explore');
+    document.getElementById('yt-search-input').value = query;
+    handleYtInput(true);
+  };
+  renderTrackRows('gd-tracks', tracks);
+}
+
+function renderDownloadsView() {
+  const q = (document.getElementById('dl-search-input').value || '').trim().toLowerCase();
+  const list = getNewDownloadedTracks().filter((t) => !q || t.title.toLowerCase().includes(q) || (t.artist || '').toLowerCase().includes(q) || (t.genre || '').toLowerCase().includes(q));
+  const wrap = document.getElementById('new-tracks-list');
+  if (!list.length) {
+    wrap.innerHTML = '<div class="panel"><h3>Sin descargas nuevas todavía</h3><p>Ve al apartado <strong>YouTube</strong>, busca tu canción favorita o pega un link y toca <strong>Bajar</strong>. Aparecerá aquí y en <strong>Mis Géneros</strong> automáticamente.</p></div>';
+    return;
+  }
+  renderTrackRows('new-tracks-list', list);
+}
+
+function renderLibrary() {
+  const q = (document.getElementById('local-search-input').value || '').trim().toLowerCase();
+  document.getElementById('local-search-clear').style.display = q ? 'block' : 'none';
+
+  let list = [...localTracks];
+  if (libFilter === 'downloaded') list = list.filter((t) => t.downloaded);
+  else if (libFilter === 'favs') list = list.filter((t) => favIds.has(t.id));
+  else if (libFilter === 'az') list.sort((a, b) => a.title.localeCompare(b.title));
+  else if (libFilter === 'artist') list.sort((a, b) => (a.artist || '').localeCompare(b.artist || ''));
+
+  if (q) {
+    list = list.filter((t) =>
+      (t.title || '').toLowerCase().includes(q) ||
+      (t.artist || '').toLowerCase().includes(q) ||
+      (t.genre || '').toLowerCase().includes(q) ||
+      (t.album || '').toLowerCase().includes(q)
+    );
+  }
+
+  document.getElementById('local-search-status').textContent = q
+    ? (list.length + ' coincidencias de ' + localTracks.length + ' canciones')
+    : ('Total: ' + list.length + ' canciones (mostrando ' + Math.min(list.length, libRenderLimit) + ')');
+
+  renderTrackRows('lib-track-list', list.slice(0, libRenderLimit), { fullQueue: list });
+  document.getElementById('lib-load-more-wrap').style.display = list.length > libRenderLimit ? 'block' : 'none';
+}
+
+function renderTrackRows(containerId, list, options = {}) {
+  const wrap = document.getElementById(containerId);
+  wrap.innerHTML = '';
+  if (!list.length) {
+    wrap.innerHTML = '<div class="panel"><p>No hay canciones para mostrar aquí.</p></div>';
+    return;
+  }
+  const plIdx = options.playlistModeIdx !== undefined ? options.playlistModeIdx : -1;
+  const queueList = (options.fullQueue && options.fullQueue.length) ? options.fullQueue : list;
+  requestArtFor(list, true);
+  const frag = document.createDocumentFragment();
+  list.forEach((t, idx) => {
+    const row = document.createElement('div');
+    row.className = 'track-row' + (t.id === currentState.id ? ' active' : '');
+    row.dataset.tid = t.id || '';
+    const liked = favIds.has(t.id);
+    const isRemoteDl = Boolean(t.downloadUrl);
+    const genreBadge = (t.genre && t.genre !== 'Otros') ? '<span class="q-tag genre">' + t.genre + '</span>' : '';
+    row.innerHTML =
+      '<div class="tr-art" style="background:' + trackGradient(t) + '">' + renderArtHtml(t) + '</div>' +
+      '<div class="tr-info"><div class="tr-title"></div><div class="tr-sub">' + genreBadge +
+      '<span class="q-tag ' + (t.remote ? 'online' : '') + '">' + (t.quality || 'HQ') + '</span><span class="tr-art-txt"></span></div></div>' +
+      (isRemoteDl
+        ? '<button class="btn-gold" style="padding:6px 11px;font-size:0.7rem;" data-dl>Bajar</button>'
+        : '<button class="tr-act ' + (liked ? 'liked' : '') + '" data-fav aria-label="Favorito">' +
+          '<svg width="18" height="18" viewBox="0 0 24 24" fill="' + (liked ? 'currentColor' : 'none') + '" stroke="currentColor" stroke-width="2"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21.3l7.8-7.8 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg></button>' +
+          (plIdx >= 0
+            ? '<button class="tr-act" data-rm style="color:#f87171;" aria-label="Quitar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 6L6 18M6 6l12 12"/></svg></button>'
+            : '<button class="tr-act" data-opt aria-label="Opciones"><svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg></button>'));
+
+    row.querySelector('.tr-art').dataset.artTid = t.id || '';
+    row.querySelector('.tr-title').textContent = t.title;
+    row.querySelector('.tr-art-txt').textContent = t.artist + (t.duration ? ' · ' + fmtTime(t.duration) : '');
+    row.querySelector('.tr-info').onclick = () => {
+      if (t.livanVideoId) previewLivanTrack(t);
+      else {
+        const realIdx = queueList.findIndex((x) => x.id === t.id);
+        playFromList(queueList, realIdx >= 0 ? realIdx : idx);
+      }
+    };
+
+    const favBtn = row.querySelector('[data-fav]');
+    if (favBtn) favBtn.onclick = () => toggleFav(t.id);
+    const optBtn = row.querySelector('[data-opt]');
+    if (optBtn) optBtn.onclick = () => openTrackOptions(t);
+    const rmBtn = row.querySelector('[data-rm]');
+    if (rmBtn) {
+      rmBtn.onclick = () => {
+        const pl = playlists[plIdx];
+        if (!pl) return;
+        pl.ids = pl.ids.filter((id) => id !== t.id);
+        saveMeta();
+        renderPlaylistsView();
+      };
+    }
+    const dlBtn = row.querySelector('[data-dl]');
+    if (dlBtn) {
+      dlBtn.onclick = () => {
+        if (!Native) return;
+        const name = (t.fileName || (t.artist + ' - ' + t.title + '.m4a'));
+        dlBtn.textContent = '...';
+        dlBtn.disabled = true;
+        setTimeout(() => { dlBtn.textContent = 'Bajar'; dlBtn.disabled = false; }, 16000);
+        if (t.livanVideoId && !livanServerOnline && typeof Native.youtubeDownloadNative === 'function') {
+          toast('Extrayendo M4A directo en la app...');
+          Native.youtubeDownloadNative(t.livanVideoId, name, t.artUrl || '', t.genre || '');
+        } else {
+          toast(t.livanVideoId ? 'Extrayendo M4A HQ + Género YouTube...' : 'Descargando...');
+          if (typeof Native.downloadTrackFull === 'function') {
+            Native.downloadTrackFull(t.downloadUrl, name, t.artUrl || '', t.genre || '');
+          } else if (typeof Native.downloadTrackWithCover === 'function') {
+            Native.downloadTrackWithCover(t.downloadUrl, name, t.artUrl || '');
+          } else {
+            Native.downloadTrack(t.downloadUrl, name);
+          }
+        }
+      };
+    }
+    frag.appendChild(row);
+  });
+  wrap.appendChild(frag);
+}
+
+// ===== TRACK OPTIONS MODAL (PLAYLIST, CHANGE GENRE, DELETE) =====
+function openTrackOptions(track) {
+  activeOptionTrack = track;
+  const artEl = document.getElementById('opt-art');
+  artEl.style.background = trackGradient(track);
+  artEl.innerHTML = renderArtHtml(track);
+  document.getElementById('opt-title').textContent = track.title;
+  document.getElementById('opt-sub').textContent = (track.artist || 'Artista') + ' · ' + (track.genre || 'Otros');
+  document.getElementById('opt-cur-genre').textContent = track.genre || 'Otros';
+  document.getElementById('opt-main-actions').style.display = 'block';
+  document.getElementById('opt-genre-picker').style.display = 'none';
+  document.getElementById('opt-delete-confirm').style.display = 'none';
+  document.getElementById('opt-modal').classList.add('open');
+}
+
+document.getElementById('opt-close').onclick = () => document.getElementById('opt-modal').classList.remove('open');
+document.getElementById('opt-modal').onclick = (e) => { if (e.target.id === 'opt-modal') document.getElementById('opt-modal').classList.remove('open'); };
+document.getElementById('opt-add-pl').onclick = () => {
+  if (!activeOptionTrack) return;
+  document.getElementById('opt-modal').classList.remove('open');
+  openPlaylistModal(activeOptionTrack.id, activeOptionTrack.title);
+};
+document.getElementById('opt-change-genre').onclick = () => {
+  if (!activeOptionTrack) return;
+  const wrap = document.getElementById('opt-genre-pills');
+  wrap.innerHTML = '';
+  ALL_GENRES.forEach((g) => {
+    const b = document.createElement('button');
+    b.className = 'chip' + (activeOptionTrack.genre === g ? ' active' : '');
+    b.textContent = g;
+    b.onclick = () => {
+      if (Native && typeof Native.setTrackGenre === 'function') Native.setTrackGenre(activeOptionTrack.id, g);
+      activeOptionTrack.genre = g;
+      document.getElementById('opt-modal').classList.remove('open');
+      toast('Movida a Mis Géneros → ' + g);
+      scanLibrary();
+    };
+    wrap.appendChild(b);
+  });
+  document.getElementById('opt-main-actions').style.display = 'none';
+  document.getElementById('opt-genre-picker').style.display = 'block';
+};
+document.getElementById('opt-genre-cancel').onclick = () => {
+  document.getElementById('opt-genre-picker').style.display = 'none';
+  document.getElementById('opt-main-actions').style.display = 'block';
+};
+document.getElementById('opt-delete-btn').onclick = () => {
+  if (!activeOptionTrack) return;
+  document.getElementById('opt-del-name').textContent = activeOptionTrack.title + ' — ' + activeOptionTrack.artist;
+  document.getElementById('opt-main-actions').style.display = 'none';
+  document.getElementById('opt-delete-confirm').style.display = 'block';
+};
+document.getElementById('opt-del-no').onclick = () => {
+  document.getElementById('opt-delete-confirm').style.display = 'none';
+  document.getElementById('opt-main-actions').style.display = 'block';
+};
+document.getElementById('opt-del-yes').onclick = () => {
+  if (!activeOptionTrack || !Native || typeof Native.deleteTrack !== 'function') return;
+  document.getElementById('opt-modal').classList.remove('open');
+  Native.deleteTrack(activeOptionTrack.id, activeOptionTrack.uri);
+};
+
+window.__onDeleteDone = (ok, tid, msg) => {
+  toast(msg || (ok ? 'Canción eliminada' : 'No se eliminó'));
+  if (ok) {
+    if (tid) {
+      favIds.delete(tid);
+      recentIds = recentIds.filter((x) => x !== tid);
+      playlists.forEach((pl) => { pl.ids = pl.ids.filter((x) => x !== tid); });
+      saveMeta();
+    }
+    scanLibrary();
+  }
+};
+
+function toggleFav(id) {
+  if (!id) return;
+  if (favIds.has(id)) favIds.delete(id); else favIds.add(id);
+  saveMeta();
+  renderHome();
+  renderDownloadsView();
+  renderLibrary();
+  if (activeGenreName) renderGenreDetail(activeGenreName);
+  syncFavIcons();
+}
+
+// ===== YOUTUBE / LIVAN EXPLORE =====
+let ytDebounce = null;
+function isUrlText(s) { return /^https?:\/\/.+/i.test((s || '').trim()); }
+
+function handleYtInput(immediate = false) {
+  const raw = document.getElementById('yt-search-input').value.trim();
+  document.getElementById('yt-search-clear').style.display = raw ? 'block' : 'none';
+  const linkCard = document.getElementById('link-action-card');
+  const statusEl = document.getElementById('yt-search-status');
+
+  if (isUrlText(raw)) {
+    linkCard.classList.add('show');
+    document.getElementById('link-preview-url').textContent = raw;
+    const isYt = /youtu(\.be|be\.com)/i.test(raw);
+    document.getElementById('link-card-title').textContent = isYt ? 'Link de YouTube Detectado' : 'Link de Música Detectado';
+    const guess = decodeURIComponent(raw.split('/').pop().split('?')[0] || 'cancion.m4a');
+    const nameInp = document.getElementById('link-custom-name');
+    if (!nameInp.value) nameInp.value = isYt ? 'Cancion_YouTube.m4a' : (guess.includes('.') ? guess : (guess + '.m4a'));
+    document.getElementById('yt-quick-chips-wrap').style.display = 'none';
+    statusEl.textContent = 'Toca "Bajar M4A HQ" para descargar y clasificar género automáticamente.';
+    if (immediate) searchLivanServer(raw);
+    return;
+  }
+
+  linkCard.classList.remove('show');
+  document.getElementById('yt-quick-chips-wrap').style.display = raw ? 'none' : 'block';
+  if (!raw) {
+    statusEl.textContent = '';
+    document.getElementById('yt-search-results').innerHTML = '';
+    return;
+  }
+
+  clearTimeout(ytDebounce);
+  if (immediate) searchLivanServer(raw);
+  else ytDebounce = setTimeout(() => searchLivanServer(raw), 700);
+}
+
+function nativeYtSearchJson(query) {
+  return new Promise((resolve, reject) => {
+    if (Native && typeof Native.youtubeSearchNative === 'function') {
+      const id = 'yt_' + Date.now() + '_' + Math.random().toString(36).slice(2);
+      httpCallbacks[id] = (ok, code, body) => {
+        if (!ok) return reject(new Error(body || ('HTTP ' + code)));
+        try { resolve(JSON.parse(body)); } catch (e) { reject(e); }
+      };
+      Native.youtubeSearchNative(id, query);
+    } else {
+      reject(new Error('Motor nativo no disponible'));
+    }
+  });
+}
+
+function nativeYtResolveJson(videoIdOrUrl) {
+  return new Promise((resolve, reject) => {
+    if (Native && typeof Native.youtubeResolveStreamNative === 'function') {
+      const id = 'yts_' + Date.now() + '_' + Math.random().toString(36).slice(2);
+      httpCallbacks[id] = (ok, code, body) => {
+        if (!ok) return reject(new Error(body || ('HTTP ' + code)));
+        try { resolve(JSON.parse(body)); } catch (e) { reject(e); }
+      };
+      Native.youtubeResolveStreamNative(id, videoIdOrUrl);
+    } else {
+      reject(new Error('Motor nativo no disponible'));
+    }
+  });
+}
+
+async function searchLivanServer(query) {
+  const statusEl = document.getElementById('yt-search-status');
+  statusEl.textContent = 'Buscando "' + query + '" en YouTube...';
+  let data = null;
+  let usedNative = false;
+  try {
+    if (livanServerOnline) {
+      data = await nativeFetchJson(livanServerUrl + '/search?q=' + encodeURIComponent(query));
+    }
+  } catch {
+    livanServerOnline = false;
+  }
+  if (!data) {
+    try {
+      data = await nativeYtSearchJson(query);
+      usedNative = true;
+    } catch (e) {
+      statusEl.textContent = 'Sin conexión a internet o error buscando en YouTube.';
+      document.getElementById('yt-search-results').innerHTML =
+        '<div class="panel"><h3>No se pudo buscar ahora</h3><p>Verifica tu conexión a internet e inténtalo de nuevo.</p></div>';
+      return;
+    }
+  }
+  syncServerChips();
+  const items = (data.results || []).map((r, i) => {
+    const idKey = r.videoId || r.url || ('item_' + i);
+    const safeBase = ((r.title || 'Cancion') + (r.artist ? (' - ' + r.artist) : '')).replace(/[\\/:*?"<>|]/g, '').trim();
+    return {
+      id: 'lv_' + (r.videoId || hashCode(idKey)),
+      livanVideoId: r.videoId || r.url,
+      title: r.title || 'Sin título',
+      artist: r.artist || 'YouTube',
+      genre: r.genre || 'Otros',
+      album: 'LIVAN PREMIUM',
+      uri: '',
+      downloadUrl: livanServerUrl + '/download?id=' + encodeURIComponent(r.videoId || r.url),
+      fileName: (safeBase || 'cancion') + '.m4a',
+      artUrl: r.thumbnail || '',
+      duration: (r.duration || 0) * 1000,
+      quality: 'M4A HQ',
+      remote: true
+    };
+  });
+  livanSearchTracks = items;
+  items.forEach((t) => { if (t.artUrl) artMap[t.id] = t.artUrl; });
+  const engineLbl = usedNative ? 'Motor Interno' : 'Livan Server';
+  statusEl.textContent = items.length
+    ? (items.length + ' resultados (' + engineLbl + ') · Toca para escuchar o "Bajar"')
+    : 'Sin resultados para "' + query + '".';
+  renderTrackRows('yt-search-results', items);
+}
+
+async function previewLivanTrack(track) {
+  if (!Native || !track.livanVideoId) return;
+  toast('Preparando audio de "' + track.title + '"...');
+  try {
+    let data = null;
+    if (livanServerOnline) {
+      try { data = await nativeFetchJson(livanServerUrl + '/api/audio_url?id=' + encodeURIComponent(track.livanVideoId)); } catch {}
+    }
+    if (!data || !data.url) {
+      data = await nativeYtResolveJson(track.livanVideoId);
+    }
+    if (data && data.url) {
+      const playable = Object.assign({}, track, { uri: data.url });
+      if (playable.artUrl) artMap[playable.id] = playable.artUrl;
+      Native.playQueue(JSON.stringify([playable]), 0);
+      toast('Reproduciendo vista previa');
+    } else toast('Toca "Bajar" para descargarla');
+  } catch { toast('Toca "Bajar" para descargarla a tu teléfono'); }
+}
+
+async function searchOnlineCatalog(query) {
+  if (!query) return;
+  const statusEl = document.getElementById('online-status');
+  statusEl.textContent = 'Buscando "' + query + '"...';
+  try {
+    const data = await nativeFetchJson('https://itunes.apple.com/search?term=' + encodeURIComponent(query) + '&media=music&entity=song&limit=20');
+    const items = (data.results || []).filter((r) => r.previewUrl).map((r) => ({
+      id: 'it_' + r.trackId,
+      title: r.trackName || 'Pista',
+      artist: r.artistName || 'Artista',
+      genre: r.primaryGenreName || 'Pop',
+      uri: r.previewUrl,
+      downloadUrl: r.previewUrl,
+      fileName: (r.artistName + ' - ' + r.trackName + '.m4a'),
+      artUrl: (r.artworkUrl100 || '').replace('100x100bb', '300x300bb'),
+      duration: r.trackTimeMillis || 30000,
+      quality: 'PREVIEW',
+      remote: true
+    }));
+    onlineSearchTracks = items;
+    items.forEach((t) => { if (t.artUrl) artMap[t.id] = t.artUrl; });
+    statusEl.textContent = items.length + ' resultados oficiales';
+    renderTrackRows('online-results', items);
+  } catch { statusEl.textContent = 'Sin conexión a internet.'; }
+}
+
+// ===== SERVERS =====
+function syncServerChips() {
+  const hasNative = Boolean(Native && typeof Native.youtubeDownloadNative === 'function');
+  const topChip = document.getElementById('top-srv-chip');
+  topChip.classList.toggle('off', !(livanServerOnline || myServerStatus.running || hasNative));
+  document.getElementById('top-srv-label').textContent = livanServerOnline
+    ? 'LIVAN PRO ON'
+    : (myServerStatus.running ? 'WI-FI ON' : (hasNative ? 'MOTOR VIP ON' : 'OFF'));
+
+  const pairs = [
+    ['livan-search-chip', 'livan-search-chip-txt', livanServerOnline || hasNative, livanServerOnline ? 'LIVAN :8642' : 'MOTOR INTERNO', 'OFF'],
+    ['livan-card-badge', 'livan-card-badge-txt', livanServerOnline, 'CONECTADO', 'OPCIONAL'],
+    ['hub-livan-chip', 'hub-livan-txt', livanServerOnline || hasNative, livanServerOnline ? 'PRO' : 'INTERNO', 'OFF'],
+    ['hub-wifi-chip', 'hub-wifi-txt', Boolean(myServerStatus.running), 'ON', 'OFF']
+  ];
+  pairs.forEach(([cid, tid, on, onTxt, offTxt]) => {
+    const c = document.getElementById(cid), t = document.getElementById(tid);
+    if (c && t) { c.classList.toggle('off', !on); t.textContent = on ? onTxt : offTxt; }
+  });
+  const lc = document.getElementById('livan-srv-card');
+  if (lc) lc.classList.toggle('live', livanServerOnline);
+}
+
+async function pingLivanServer(showToast = false) {
+  const inp = document.getElementById('livan-srv-url');
+  const url = ((inp && inp.value.trim()) || livanServerUrl || 'http://127.0.0.1:8642').replace(/\/+$/, '');
+  livanServerUrl = url;
+  setPref('livan_server_url', url);
+  const infoEl = document.getElementById('livan-srv-info');
+  try {
+    const st = await nativeFetchJson(url + '/api/status');
+    livanServerOnline = Boolean(st && st.status === 'ok');
+    syncServerChips();
+    if (infoEl) { infoEl.style.color = '#86efac'; infoEl.textContent = 'Conectado · Carpeta: ' + (st.music_dir || 'Música/AuraWave'); }
+    if (showToast) toast('Livan Server conectado');
+  } catch {
+    livanServerOnline = false;
+    syncServerChips();
+    if (infoEl) { infoEl.style.color = '#86efac'; infoEl.textContent = 'Motor Interno Autónomo ACTIVO (no necesitas servidor externo). Conectar :8642 es opcional.'; }
+    if (showToast) toast('Usando Motor Interno Autónomo (sin servidor)');
+  }
+}
+
+function syncMyServerUi(st) {
+  myServerStatus = st || myServerStatus;
+  const on = Boolean(myServerStatus.running);
+  document.getElementById('srv-power-card').classList.toggle('live', on);
+  const btn = document.getElementById('btn-toggle-my-srv');
+  btn.textContent = on ? 'APAGAR' : 'ENCENDER';
+  btn.className = on ? 'btn-danger' : 'btn-gold';
+  document.getElementById('my-srv-urls').style.display = on ? 'block' : 'none';
+  document.getElementById('my-srv-lan').textContent = myServerStatus.lanUrl || 'http://127.0.0.1:8090';
+  syncServerChips();
+}
+
+function refreshMyServerStatus() {
+  if (!Native || typeof Native.getMyServerStatus !== 'function') return;
+  try { syncMyServerUi(JSON.parse(Native.getMyServerStatus())); } catch {}
+}
+
+async function connectExternalServer() {
+  const raw = document.getElementById('ext-srv-url').value.trim().replace(/\/+$/, '');
+  if (!raw) return toast('Pega la URL de un servidor');
+  setPref('ext_server_url', raw);
+  const st = document.getElementById('ext-srv-status');
+  st.textContent = 'Conectando...';
+  try {
+    const livanLib = await nativeFetchJson(raw + '/library');
+    if (livanLib && Array.isArray(livanLib.songs)) {
+      extServerTracks = livanLib.songs.map((s, idx) => ({
+        id: 'lsrv_' + idx + '_' + hashCode(s.filename || s.title),
+        title: s.title || s.filename || 'Pista',
+        artist: s.artist || s.source_name || 'Livan Server',
+        genre: s.genre || 'Otros',
+        fileName: s.filename ? s.filename.split('/').pop() : ((s.title || 'pista') + '.m4a'),
+        quality: 'HQ',
+        uri: raw + s.stream_url,
+        downloadUrl: raw + s.stream_url,
+        artUrl: s.thumbnail_url ? (raw + s.thumbnail_url) : '',
+        remote: true
+      }));
+      st.textContent = 'Conectado a Livan Server · ' + extServerTracks.length + ' canciones.';
+      requestArtFor(extServerTracks.slice(0, 20));
+      renderTrackRows('ext-srv-tracks', extServerTracks.slice(0, 60));
+      return;
+    }
+  } catch {}
+  try {
+    const data = await nativeFetchJson(raw + '/api/tracks');
+    extServerTracks = (data.tracks || []).map((t) => ({
+      id: 'srv_' + t.id, title: t.title, artist: t.artist || 'Servidor',
+      fileName: t.fileName || (t.title + '.mp3'), quality: t.quality || 'HQ',
+      uri: raw + '/api/stream/' + t.id, downloadUrl: raw + '/api/download/' + t.id, remote: true
+    }));
+    st.textContent = 'Conectado · ' + extServerTracks.length + ' canciones.';
+    renderTrackRows('ext-srv-tracks', extServerTracks.slice(0, 50));
+  } catch { st.textContent = 'No se pudo conectar.'; toast('Servidor no disponible'); }
+}
+
+// ===== PLAYLISTS =====
+function openPlaylistModal(trackId, trackTitle) {
+  pickerTrackId = trackId || null;
+  document.getElementById('pl-modal-title').textContent = trackId ? ('Añadir "' + (trackTitle || 'pista') + '"') : 'Nueva Playlist';
+  document.getElementById('pl-modal-input').value = '';
+  renderPlaylistModalList();
+  document.getElementById('pl-modal').classList.add('open');
+}
+
+function renderPlaylistModalList() {
+  const wrap = document.getElementById('pl-modal-list');
+  wrap.innerHTML = '';
+  if (!playlists.length) {
+    wrap.innerHTML = '<p style="font-size:0.78rem;color:var(--dim);">Escribe un nombre arriba y toca "Crear".</p>';
+    return;
+  }
+  playlists.forEach((pl, idx) => {
+    const has = pickerTrackId && pl.ids.includes(pickerTrackId);
+    const row = document.createElement('div');
+    row.className = 'pl-pick-row' + (has ? ' has' : '');
+    row.innerHTML = '<div><strong style="font-size:0.88rem;"></strong><div style="font-size:0.71rem;color:var(--dim);">' + pl.ids.length + ' canciones</div></div>' +
+      '<span style="font-weight:800;color:' + (has ? 'var(--gold-hi)' : 'var(--dim)') + ';">' + (pickerTrackId ? (has ? '✓ Añadida' : '+ Añadir') : 'Abrir') + '</span>';
+    row.querySelector('strong').textContent = pl.name;
+    row.onclick = () => {
+      if (pickerTrackId) {
+        if (pl.ids.includes(pickerTrackId)) { pl.ids = pl.ids.filter((id) => id !== pickerTrackId); toast('Quitada de "' + pl.name + '"'); }
+        else { pl.ids.push(pickerTrackId); toast('Añadida a "' + pl.name + '"'); }
+        saveMeta(); renderPlaylistModalList(); renderPlaylistsView();
+      } else {
+        document.getElementById('pl-modal').classList.remove('open');
+        openPlaylistIndex = idx; switchView('playlists', 'library'); renderPlaylistsView();
+      }
+    };
+    wrap.appendChild(row);
+  });
+}
+
+function renderPlaylistsView() {
+  document.getElementById('tile-pl-count').textContent = playlists.length + ' listas';
+  document.getElementById('st-pl').textContent = playlists.length;
+  const detView = document.getElementById('pl-detail-view');
+  const plSec = document.getElementById('pl-section-home');
+  if (openPlaylistIndex >= 0 && playlists[openPlaylistIndex]) {
+    const pl = playlists[openPlaylistIndex];
+    const tracks = pl.ids.map((id) => localTracks.find((t) => t.id === id)).filter(Boolean);
+    detView.style.display = 'block';
+    plSec.style.display = 'none';
+    document.getElementById('pl-det-name').textContent = pl.name;
+    document.getElementById('pl-det-sub').textContent = tracks.length + ' canciones sin conexión';
+    document.getElementById('pl-det-play').onclick = () => tracks.length ? playFromList(tracks, 0) : toast('Playlist vacía');
+    document.getElementById('pl-det-shuffle').onclick = () => {
+      if (!tracks.length) return toast('Playlist vacía');
+      playFromList(tracks, Math.floor(Math.random() * tracks.length), true);
+      toast('🔀 Mezclando ' + tracks.length + ' canciones sin repetir');
+    };
+    document.getElementById('pl-det-delete').onclick = () => {
+      playlists.splice(openPlaylistIndex, 1); openPlaylistIndex = -1;
+      saveMeta(); renderPlaylistsView(); toast('Playlist eliminada');
+    };
+    renderTrackRows('pl-det-tracks', tracks, { playlistModeIdx: openPlaylistIndex });
+    return;
+  }
+  detView.style.display = 'none';
+  plSec.style.display = 'block';
+  const plWrap = document.getElementById('playlists-list');
+  plWrap.innerHTML = '';
+  if (!playlists.length) {
+    plWrap.innerHTML = '<div class="panel"><h3>Aún no tienes playlists</h3><p>Toca <strong>+ Nueva</strong> arriba o el botón <strong>⋮</strong> en cualquier canción para armar tu colección VIP.</p></div>';
+    return;
+  }
+  playlists.forEach((pl, idx) => {
+    const tracks = pl.ids.map((id) => localTracks.find((t) => t.id === id)).filter(Boolean);
+    const card = document.createElement('div');
+    card.className = 'pl-card';
+    let mosaicHtml = '';
+    for (let i = 0; i < 4; i++) {
+      const tr = tracks[i];
+      mosaicHtml += tr && artMap[tr.id] ? '<img src="' + artMap[tr.id] + '" />' : '<div style="background:rgba(255,255,255,0.06)"></div>';
+    }
+    card.innerHTML =
+      '<div class="pl-mosaic">' + mosaicHtml + '</div>' +
+      '<div style="flex:1;min-width:0;"><div style="font-weight:800;font-size:0.9rem;"></div><div style="font-size:0.72rem;color:var(--dim);">Playlist · ' + tracks.length + ' canciones</div></div>' +
+      '<button class="btn-gold" style="padding:6px 12px;font-size:0.71rem;" data-play>Play</button>';
+    card.querySelector('div div').textContent = pl.name;
+    card.onclick = (e) => {
+      if (e.target.closest('[data-play]')) { tracks.length ? playFromList(tracks, 0) : toast('Playlist vacía'); return; }
+      openPlaylistIndex = idx; renderPlaylistsView();
+    };
+    plWrap.appendChild(card);
+  });
+}
+
+// ===== NAVIGATION & SHORTCUT PREFS =====
+const MAIN_TABS = ['home', 'explore', 'genres', 'library', 'studio'];
+let currentViewName = 'home';
+let currentTabName = 'home';
+let navHistory = [];
+let gesturePrefs = {
+  fab: true,
+  tabSwipe: true,
+  playerGestures: true,
+  dblNav: true
+};
+
+function loadGesturePrefs() {
+  try {
+    const saved = JSON.parse(getPref('gesture_prefs', '{}') || '{}');
+    gesturePrefs = Object.assign({ fab: true, tabSwipe: true, playerGestures: true, dblNav: true }, saved);
+  } catch {}
+  applyGesturePrefsUi();
+}
+function saveGesturePrefs() {
+  setPref('gesture_prefs', JSON.stringify(gesturePrefs));
+  applyGesturePrefsUi();
+}
+function applyGesturePrefsUi() {
+  const fab = document.getElementById('quick-fab');
+  if (fab) fab.classList.toggle('hidden', !gesturePrefs.fab);
+  const map = [
+    ['tog-fab', gesturePrefs.fab],
+    ['tog-tab-swipe', gesturePrefs.tabSwipe],
+    ['tog-player-gestures', gesturePrefs.playerGestures],
+    ['tog-dbl-nav', gesturePrefs.dblNav]
+  ];
+  map.forEach(([id, on]) => {
+    const el = document.getElementById(id);
+    if (el) {
+      el.textContent = on ? 'ON' : 'OFF';
+      el.classList.toggle('active', Boolean(on));
+    }
+  });
+}
+
+function switchView(name, activeTabOverride, skipHistory = false) {
+  const tabName = activeTabOverride || name;
+  if (!skipHistory && name !== currentViewName) {
+    navHistory.push({ view: currentViewName, tab: currentTabName });
+    if (navHistory.length > 20) navHistory.shift();
+  }
+  currentViewName = name;
+  currentTabName = tabName;
+  document.querySelectorAll('.nav-tab').forEach((t) => t.classList.toggle('active', t.dataset.view === tabName));
+  document.querySelectorAll('.view').forEach((v) => v.classList.toggle('active', v.id === 'view-' + name));
+  window.scrollTo({ top: 0 });
+  if (name === 'studio' || name === 'sub-livan' || name === 'sub-wifi' || name === 'sub-watch') {
+    refreshMyServerStatus();
+    pingLivanServer(false);
+    syncWatchPanel();
+  }
+}
+
+let lastNavTap = { view: '', time: 0 };
+document.querySelectorAll('.nav-tab').forEach((t) => {
+  t.onclick = () => {
+    const target = t.dataset.view;
+    const now = Date.now();
+    const isDouble = gesturePrefs.dblNav && lastNavTap.view === target && (now - lastNavTap.time) < 380;
+    lastNavTap = { view: target, time: now };
+
+    if (isDouble) {
+      if (target === 'home') { window.scrollTo({ top: 0, behavior: 'smooth' }); toast('Inicio arriba'); }
+      else if (target === 'explore') { switchView('explore'); setTimeout(() => document.getElementById('yt-search-input').focus(), 80); }
+      else if (target === 'library') { switchView('library'); setTimeout(() => document.getElementById('local-search-input').focus(), 80); }
+      else if (target === 'genres') { switchView('genres'); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+      else if (target === 'studio') { switchView('sub-eq', 'studio'); toast('Atajo: Ecualizador Hi-Fi'); }
+      return;
+    }
+    switchView(target);
+  };
+});
+document.querySelectorAll('.studio-item[data-open]').forEach((it) => { it.onclick = () => switchView(it.dataset.open, 'studio'); });
+document.querySelectorAll('.back-btn[data-back]').forEach((b) => { b.onclick = () => switchView(b.dataset.back); });
+
+document.getElementById('brand-open-studio').onclick = () => switchView('studio');
+document.getElementById('studio-open-christian').onclick = () => openGenreDetail('Música Cristiana');
+document.getElementById('top-srv-chip').onclick = () => switchView('sub-livan', 'studio');
+document.getElementById('livan-search-chip').onclick = () => switchView('sub-livan', 'studio');
+document.getElementById('btn-see-downloads').onclick = () => switchView('downloads', 'library');
+document.getElementById('btn-see-genres').onclick = () => switchView('genres');
+document.getElementById('tile-open-downloads').onclick = () => switchView('downloads', 'library');
+document.getElementById('tile-open-playlists').onclick = () => { openPlaylistIndex = -1; renderPlaylistsView(); switchView('playlists', 'library'); };
+document.getElementById('btn-back-genres').onclick = () => switchView('genres');
+document.getElementById('btn-pl-back').onclick = () => {
+  if (openPlaylistIndex >= 0) { openPlaylistIndex = -1; renderPlaylistsView(); }
+  else switchView('library');
+};
+
+// Smart Android Back Button Handler
+window.__handleAndroidBack = () => {
+  const modalIds = ['shortcuts-modal', 'queue-modal', 'opt-modal', 'pl-modal'];
+  for (const id of modalIds) {
+    const m = document.getElementById(id);
+    if (m && m.classList.contains('open')) {
+      m.classList.remove('open');
+      return true;
+    }
+  }
+  const sheet = document.getElementById('np-sheet');
+  if (sheet && sheet.classList.contains('open')) {
+    sheet.classList.remove('open');
+    return true;
+  }
+  if (currentViewName === 'playlists' && openPlaylistIndex >= 0) {
+    openPlaylistIndex = -1;
+    renderPlaylistsView();
+    return true;
+  }
+  if (navHistory.length > 0) {
+    const prev = navHistory.pop();
+    switchView(prev.view, prev.tab, true);
+    return true;
+  }
+  if (currentViewName !== 'home') {
+    switchView('home', 'home', true);
+    return true;
+  }
+  return false;
+};
+
+// ===== QUICK SHORTCUTS DISPATCHER =====
+function startShuffleAll() {
+  if (!localTracks.length) scanLibrary();
+  if (!localTracks.length) return toast('Aún no hay canciones en tu biblioteca');
+  const startIdx = Math.floor(Math.random() * localTracks.length);
+  playFromList(localTracks, startIdx, true);
+  toast('🔀 Aleatorio sin repetir (' + localTracks.length + ' canciones)');
+}
+
+function openLibraryFavs() {
+  libFilter = 'favs';
+  libRenderLimit = 50;
+  document.querySelectorAll('#lib-chips .chip').forEach((x) => x.classList.toggle('active', x.dataset.filter === 'favs'));
+  renderLibrary();
+  switchView('library');
+}
+
+function cycleSleepTimerQuick() {
+  const curMin = currentState.sleepSec > 0 ? Math.ceil(currentState.sleepSec / 60) : 0;
+  const steps = [0, 15, 30, 45, 60];
+  let next = 15;
+  for (let i = 0; i < steps.length; i++) {
+    if (curMin < steps[i]) { next = steps[i]; break; }
+    if (i === steps.length - 1) next = 0;
+  }
+  Native && Native.setSleepTimer(next);
+  toast(next > 0 ? ('Temporizador: ' + next + ' min') : 'Temporizador apagado');
+}
+
+function openQueueModal() {
+  const wrap = document.getElementById('queue-modal-list');
+  const sub = document.getElementById('queue-modal-sub');
+  wrap.innerHTML = '';
+  let data = { currentIndex: -1, tracks: [] };
+  if (Native && typeof Native.getQueueJson === 'function') {
+    try { data = JSON.parse(Native.getQueueJson() || '{}'); } catch {}
+  }
+  const tracks = data.tracks || [];
+  sub.textContent = tracks.length + (tracks.length === 1 ? ' canción en cola' : ' canciones en cola') + (data.shuffled ? ' · Aleatorio sin repetir' : '');
+  if (!tracks.length) {
+    wrap.innerHTML = '<div class="panel"><p>La cola está vacía. Reproduce cualquier canción para ver tu lista aquí.</p></div>';
+  } else {
+    tracks.forEach((t, idx) => {
+      const row = document.createElement('div');
+      row.className = 'track-row' + (idx === data.currentIndex ? ' active' : '');
+      row.innerHTML =
+        '<div class="tr-art" style="width:42px;height:42px;background:' + trackGradient(t) + '">' + renderArtHtml(t) + '</div>' +
+        '<div class="tr-info"><div class="tr-title"></div><div class="tr-sub"><span class="q-tag">' + (idx === data.currentIndex ? 'SONANDO' : ('#' + (idx + 1))) + '</span><span class="tr-art-txt"></span></div></div>';
+      row.querySelector('.tr-title').textContent = t.title || 'Pista';
+      row.querySelector('.tr-art-txt').textContent = (t.artist || 'Artista') + (t.duration ? (' · ' + fmtTime(t.duration)) : '');
+      row.onclick = () => {
+        const realIdx = (t.index !== undefined && t.index !== null) ? t.index : idx;
+        if (Native && typeof Native.playQueueIndex === 'function') Native.playQueueIndex(realIdx);
+        document.getElementById('queue-modal').classList.remove('open');
+      };
+      wrap.appendChild(row);
+    });
+  }
+  document.getElementById('queue-modal').classList.add('open');
+}
+
+function runQuickAction(act) {
+  document.getElementById('shortcuts-modal').classList.remove('open');
+  if (act === 'toggle') { Native && Native.togglePlay(); }
+  else if (act === 'shuffle') { startShuffleAll(); }
+  else if (act === 'prev') { Native && Native.prevTrack(); }
+  else if (act === 'next') { Native && Native.nextTrack(); }
+  else if (act === 'queue') { openQueueModal(); }
+  else if (act === 'sleep') { cycleSleepTimerQuick(); }
+  else if (act === 'home') { switchView('home'); }
+  else if (act === 'search-local') { switchView('library'); setTimeout(() => document.getElementById('local-search-input').focus(), 100); }
+  else if (act === 'youtube') { switchView('explore'); setTimeout(() => document.getElementById('yt-search-input').focus(), 100); }
+  else if (act === 'favs') { openLibraryFavs(); }
+  else if (act === 'downloads') { switchView('downloads', 'library'); }
+  else if (act === 'genres') { switchView('genres'); }
+  else if (act === 'playlists') { openPlaylistIndex = -1; renderPlaylistsView(); switchView('playlists', 'library'); }
+  else if (act === 'eq') { switchView('sub-eq', 'studio'); }
+  else if (act === 'watch') { switchView('sub-watch', 'studio'); }
+}
+
+// Home 1-Tap Shortcut Strip
+document.getElementById('sc-home-shuffle').onclick = () => runQuickAction('shuffle');
+document.getElementById('sc-home-favs').onclick = () => runQuickAction('favs');
+document.getElementById('sc-home-downloads').onclick = () => runQuickAction('downloads');
+document.getElementById('sc-home-search-local').onclick = () => runQuickAction('search-local');
+document.getElementById('sc-home-youtube').onclick = () => runQuickAction('youtube');
+document.getElementById('sc-home-eq').onclick = () => runQuickAction('eq');
+document.getElementById('sc-home-watch').onclick = () => runQuickAction('watch');
+
+// Floating Quick-Shortcuts FAB & Modal
+document.getElementById('quick-fab').onclick = () => document.getElementById('shortcuts-modal').classList.add('open');
+document.getElementById('sc-modal-close').onclick = () => document.getElementById('shortcuts-modal').classList.remove('open');
+document.getElementById('shortcuts-modal').onclick = (e) => { if (e.target.id === 'shortcuts-modal') document.getElementById('shortcuts-modal').classList.remove('open'); };
+document.querySelectorAll('#shortcuts-modal [data-sc]').forEach((b) => { b.onclick = () => runQuickAction(b.dataset.sc); });
+
+// Queue Modal
+document.getElementById('queue-modal-close').onclick = () => document.getElementById('queue-modal').classList.remove('open');
+document.getElementById('queue-modal').onclick = (e) => { if (e.target.id === 'queue-modal') document.getElementById('queue-modal').classList.remove('open'); };
+
+// Galaxy Fit3 & Shortcuts Panel Controls
+function syncWatchPanel() {
+  const hasNotif = !Native || typeof Native.hasNotificationPermission !== 'function' || Native.hasNotificationPermission();
+  const notifBtn = document.getElementById('btn-watch-notif-perm');
+  if (notifBtn) notifBtn.style.display = hasNotif ? 'none' : 'inline-flex';
+  const desc = document.getElementById('watch-sync-desc');
+  const chipTxt = document.getElementById('watch-status-txt');
+  const hubTxt = document.getElementById('hub-watch-txt');
+  const hubSub = document.getElementById('hub-watch-sub');
+  if (currentState && currentState.hasTrack) {
+    if (desc) desc.textContent = 'Sincronizando "' + currentState.title + '" con Galaxy Fit3 y pantalla de bloqueo.';
+    if (chipTxt) chipTxt.textContent = currentState.isPlaying ? 'SONANDO' : 'EN PAUSA';
+    if (hubTxt) hubTxt.textContent = 'FIT3 ON';
+    if (hubSub) hubSub.textContent = 'Sincronizado: ' + currentState.title;
+  } else {
+    if (desc) desc.textContent = 'MediaSession nativa activa. Reproduce cualquier canción para controlarla desde tu Galaxy Fit3.';
+    if (chipTxt) chipTxt.textContent = hasNotif ? 'LISTO' : 'PERMISOS';
+    if (hubTxt) hubTxt.textContent = 'FIT3 ON';
+    if (hubSub) hubSub.textContent = 'MediaSession activa · Gestos y accesos directos';
+  }
+}
+
+document.getElementById('btn-watch-sync').onclick = () => {
+  if (Native && typeof Native.refreshWatchSync === 'function') Native.refreshWatchSync();
+  syncWatchPanel();
+  toast(currentState.hasTrack ? 'Señal enviada al reloj Galaxy Fit3' : 'MediaSession lista — pon una canción para verla en el Fit3');
+};
+document.getElementById('btn-watch-notif-perm').onclick = () => Native && Native.requestPermissionsNow();
+document.getElementById('btn-open-sc-modal-from-watch').onclick = () => document.getElementById('shortcuts-modal').classList.add('open');
+document.querySelectorAll('[data-pin]').forEach((b) => {
+  b.onclick = () => {
+    if (!Native || typeof Native.pinHomeShortcut !== 'function') return toast('Mantén presionado el ícono de la app para ver atajos');
+    const ok = Native.pinHomeShortcut(b.dataset.pin);
+    toast(ok ? 'Confirma "Añadir" para fijarlo en tu pantalla de inicio' : 'Mantén presionado el ícono de LIVAN en tu launcher para arrastrar el atajo');
+  };
+});
+document.getElementById('tog-fab').onclick = () => { gesturePrefs.fab = !gesturePrefs.fab; saveGesturePrefs(); };
+document.getElementById('tog-tab-swipe').onclick = () => { gesturePrefs.tabSwipe = !gesturePrefs.tabSwipe; saveGesturePrefs(); };
+document.getElementById('tog-player-gestures').onclick = () => { gesturePrefs.playerGestures = !gesturePrefs.playerGestures; saveGesturePrefs(); };
+document.getElementById('tog-dbl-nav').onclick = () => { gesturePrefs.dblNav = !gesturePrefs.dblNav; saveGesturePrefs(); };
+
+// Android Launcher / Pinned Shortcut Handler
+window.__onShortcutAction = (act) => {
+  if (act === 'shuffle') {
+    if (!localTracks.length) scanLibrary();
+    startShuffleAll();
+  } else if (act === 'favs') {
+    openLibraryFavs();
+    toast('Atajo: Mis Favoritas');
+  } else if (act === 'youtube') {
+    switchView('explore');
+    setTimeout(() => document.getElementById('yt-search-input').focus(), 140);
+  } else if (act === 'downloads') {
+    switchView('downloads', 'library');
+    toast('Atajo: Descargas');
+  } else if (act === 'toggle') {
+    toast('Play / Pausa activado');
+  }
+};
+
+// ===== EVENTS =====
+document.getElementById('yt-search-input').oninput = () => handleYtInput(false);
+document.getElementById('yt-search-input').onkeydown = (e) => { if (e.key === 'Enter') handleYtInput(true); };
+document.getElementById('btn-yt-go').onclick = () => handleYtInput(true);
+document.getElementById('yt-search-clear').onclick = () => {
+  document.getElementById('yt-search-input').value = '';
+  document.getElementById('link-custom-name').value = '';
+  handleYtInput(false);
+};
+document.querySelectorAll('#yt-quick-chips .chip').forEach((c) => {
+  c.onclick = () => {
+    document.getElementById('yt-search-input').value = c.dataset.q;
+    handleYtInput(true);
+  };
+});
+document.getElementById('btn-link-livan-dl').onclick = () => {
+  const u = document.getElementById('yt-search-input').value.trim();
+  const n = document.getElementById('link-custom-name').value.trim() || 'Cancion_Livan.m4a';
+  if (!u || !Native) return;
+  if (!livanServerOnline && typeof Native.youtubeDownloadNative === 'function' && /youtu(\.be|be\.com)/i.test(u)) {
+    toast('Descargando M4A directo en la app (sin servidor)...');
+    Native.youtubeDownloadNative(u, n, '', '');
+    return;
+  }
+  toast('Descargando M4A HQ + Género YouTube...');
+  const dlUrl = livanServerUrl + '/download?id=' + encodeURIComponent(u);
+  if (typeof Native.downloadTrackFull === 'function') Native.downloadTrackFull(dlUrl, n, '', '');
+  else Native.downloadTrack(dlUrl, n);
+};
+document.getElementById('btn-link-livan-info').onclick = () => {
+  const u = document.getElementById('yt-search-input').value.trim();
+  if (u) searchLivanServer(u);
+};
+document.getElementById('btn-link-stream').onclick = () => {
+  const u = document.getElementById('yt-search-input').value.trim();
+  const n = document.getElementById('link-custom-name').value.trim() || 'Audio por Link';
+  if (!u || !Native) return;
+  Native.playQueue(JSON.stringify([{ id: 'lnk_' + Date.now(), title: n, artist: 'Stream Link', uri: u, quality: 'STREAM', remote: true }]), 0);
+  toast('Reproduciendo link...');
+};
+
+document.querySelectorAll('#genre-scope-chips .chip').forEach((c) => {
+  c.onclick = () => {
+    document.querySelectorAll('#genre-scope-chips .chip').forEach((x) => x.classList.remove('active'));
+    c.classList.add('active');
+    genreScope = c.dataset.gscope;
+    renderGenresView();
+  };
+});
+document.getElementById('gd-filter-input').oninput = () => activeGenreName && renderGenreDetail(activeGenreName);
+document.getElementById('btn-rescan-genres').onclick = () => { scanLibrary(); toast('Géneros actualizados'); };
+
+document.getElementById('local-search-input').oninput = () => { libRenderLimit = 50; renderLibrary(); };
+document.getElementById('local-search-clear').onclick = () => { document.getElementById('local-search-input').value = ''; libRenderLimit = 50; renderLibrary(); };
+document.getElementById('btn-lib-more').onclick = () => { libRenderLimit += 60; renderLibrary(); };
+document.querySelectorAll('#lib-chips .chip').forEach((c) => {
+  c.onclick = () => {
+    document.querySelectorAll('#lib-chips .chip').forEach((x) => x.classList.remove('active'));
+    c.classList.add('active');
+    libFilter = c.dataset.filter;
+    libRenderLimit = 50;
+    renderLibrary();
+  };
+});
+
+document.getElementById('dl-search-input').oninput = renderDownloadsView;
+document.getElementById('btn-play-new').onclick = () => { const l = getNewDownloadedTracks(); l.length ? playFromList(l, 0) : toast('Sin descargas nuevas'); };
+document.getElementById('btn-shuffle-new').onclick = () => { const l = getNewDownloadedTracks(); if (!l.length) return toast('Sin descargas'); playFromList(l, Math.floor(Math.random() * l.length), true); toast('🔀 Mezclando ' + l.length + ' descargas sin repetir'); };
+document.getElementById('btn-refresh-new').onclick = () => { scanLibrary(); toast('Descargas actualizadas'); };
+
+document.getElementById('btn-ping-livan').onclick = () => pingLivanServer(true);
+document.getElementById('btn-livan-go-search').onclick = () => { switchView('explore'); document.getElementById('yt-search-input').focus(); };
+document.getElementById('btn-open-livan-web').onclick = () => Native && Native.openUrl(livanServerUrl);
+document.getElementById('btn-copy-livan-cmd').onclick = () => { const cmd = '~/livan-music-termux/iniciar-termux.sh'; Native && Native.copyText(cmd); toast('Copiado: ' + cmd); };
+document.getElementById('btn-toggle-my-srv').onclick = () => {
+  if (!Native) return;
+  try {
+    const res = myServerStatus.running ? JSON.parse(Native.stopMyServer()) : JSON.parse(Native.startMyServer());
+    syncMyServerUi(res);
+    toast(res.running ? ('Servidor Wi-Fi ON en ' + res.lanUrl) : 'Servidor Wi-Fi apagado');
+  } catch {}
+};
+document.getElementById('btn-copy-srv').onclick = () => Native && myServerStatus.lanUrl && (Native.copyText(myServerStatus.lanUrl), toast('Copiado: ' + myServerStatus.lanUrl));
+document.getElementById('btn-open-srv-web').onclick = () => Native && myServerStatus.localUrl && Native.openUrl(myServerStatus.localUrl);
+document.getElementById('btn-connect-ext').onclick = connectExternalServer;
+document.getElementById('btn-online-go').onclick = () => searchOnlineCatalog(document.getElementById('online-search-input').value.trim());
+document.getElementById('online-search-input').onkeydown = (e) => { if (e.key === 'Enter') searchOnlineCatalog(e.target.value.trim()); };
+
+document.getElementById('btn-perm').onclick = () => Native && Native.requestPermissionsNow();
+document.getElementById('btn-rescan').onclick = () => { scanLibrary(); toast('Biblioteca actualizada'); };
+document.getElementById('btn-shuffle-all').onclick = () => startShuffleAll();
+
+// Playlist modal
+document.getElementById('btn-new-pl-top').onclick = () => openPlaylistModal(null, '');
+document.getElementById('pl-modal-close').onclick = () => document.getElementById('pl-modal').classList.remove('open');
+document.getElementById('pl-modal').onclick = (e) => { if (e.target.id === 'pl-modal') document.getElementById('pl-modal').classList.remove('open'); };
+document.getElementById('pl-modal-create').onclick = () => {
+  const inp = document.getElementById('pl-modal-input');
+  const name = inp.value.trim();
+  if (!name) return toast('Escribe un nombre');
+  playlists.unshift({ name, ids: pickerTrackId ? [pickerTrackId] : [] });
+  inp.value = ''; saveMeta(); renderPlaylistModalList(); renderPlaylistsView();
+  toast('Playlist "' + name + '" creada');
+};
+
+// EQ & Spectrum
+const specWrap = document.getElementById('spectrum');
+for (let i = 0; i < 18; i++) { const b = document.createElement('div'); b.className = 'spec-bar'; specWrap.appendChild(b); }
+const specBars = Array.from(specWrap.children);
+const eqLabels = ['60 Hz', '230 Hz', '910 Hz', '3.6 kHz', '14 kHz'];
+const eqWrap = document.getElementById('eq-sliders');
+eqLabels.forEach((lbl, idx) => {
+  const r = document.createElement('div');
+  r.className = 'band-row';
+  r.innerHTML = '<span>' + lbl + '</span><input type="range" min="-100" max="100" value="0" data-band="' + idx + '" />';
+  r.querySelector('input').oninput = (e) => Native && Native.setBandPercent(idx, parseInt(e.target.value, 10));
+  eqWrap.appendChild(r);
+});
+document.querySelectorAll('#eq-presets .chip').forEach((c) => {
+  c.onclick = () => {
+    document.querySelectorAll('#eq-presets .chip').forEach((x) => x.classList.remove('active'));
+    c.classList.add('active');
+    Native && Native.setEqPreset(parseInt(c.dataset.preset, 10));
+  };
+});
+document.querySelectorAll('#sleep-chips .chip').forEach((c) => {
+  c.onclick = () => {
+    const m = parseInt(c.dataset.min, 10);
+    Native && Native.setSleepTimer(m);
+    toast(m > 0 ? 'Apagado automático en ' + m + ' min' : 'Temporizador desactivado');
+  };
+});
+document.getElementById('bass-slider').oninput = (e) => Native && Native.setBassStrength(parseInt(e.target.value, 10));
+document.getElementById('btn-loudness').onclick = () => Native && Native.setLoudnessEnabled(!Boolean(currentState.loudnessOn));
+
+// Now Playing Sheet & Mini Player Controls
+const npSheet = document.getElementById('np-sheet');
+document.getElementById('mini-open').onclick = () => npSheet.classList.add('open');
+document.getElementById('mini-art').onclick = () => npSheet.classList.add('open');
+document.getElementById('mini-prev').onclick = () => Native && Native.prevTrack();
+document.getElementById('mini-play').onclick = () => Native && Native.togglePlay();
+document.getElementById('mini-next').onclick = () => Native && Native.nextTrack();
+document.getElementById('np-close').onclick = () => npSheet.classList.remove('open');
+document.getElementById('np-open-eq').onclick = () => { npSheet.classList.remove('open'); switchView('sub-eq', 'studio'); };
+document.getElementById('np-play').onclick = () => Native && Native.togglePlay();
+document.getElementById('np-next').onclick = () => Native && Native.nextTrack();
+document.getElementById('np-prev').onclick = () => Native && Native.prevTrack();
+document.getElementById('np-fav').onclick = () => toggleFav(currentState.id);
+document.getElementById('np-shuffle').onclick = () => {
+  const turningOn = !currentState.shuffle;
+  // Si activas Aleatorio con una cola pequeña heredada (< toda tu biblioteca local), expandir a toda la biblioteca
+  if (turningOn && !currentState.remote && localTracks.length > (currentState.queueSize || 0) && (currentState.queueSize || 0) <= 20) {
+    const curIdx = localTracks.findIndex((x) => x.id === currentState.id);
+    if (curIdx >= 0) {
+      playFromList(localTracks, curIdx, true);
+      toast('🔀 Aleatorio sin repetir (' + localTracks.length + ' canciones)');
+      return;
+    }
+  }
+  Native && Native.setShuffle(turningOn);
+  toast(turningOn ? '🔀 Aleatorio sin repetir activado' : 'Aleatorio desactivado');
+};
+document.getElementById('np-repeat').onclick = () => Native && Native.setRepeatMode(((currentState.repeatMode || 0) + 1) % 3);
+document.getElementById('np-rw10').onclick = () => { Native && Native.seekRelative && Native.seekRelative(-10000); showNpGestureHint('-10s'); };
+document.getElementById('np-ff10').onclick = () => { Native && Native.seekRelative && Native.seekRelative(10000); showNpGestureHint('+10s'); };
+document.getElementById('np-open-queue').onclick = () => openQueueModal();
+document.getElementById('np-sleep-quick').onclick = () => cycleSleepTimerQuick();
+document.getElementById('np-add-pl').onclick = () => {
+  if (!currentState.id) return toast('Reproduce una canción primero');
+  openPlaylistModal(currentState.id, currentState.title);
+};
+const npSeek = document.getElementById('np-seek');
+npSeek.oninput = () => { seeking = true; };
+npSeek.onchange = () => { seeking = false; Native && Native.seekTo(parseInt(npSeek.value, 10)); };
+
+// ===== TOUCH GESTURE SHORTCUTS (SWIPE MINI-PLAYER, COVER, NOW PLAYING & MAIN TABS) =====
+function showNpGestureHint(txt) {
+  const art = document.getElementById('np-art');
+  if (!art) return;
+  let badge = art.querySelector('.np-gesture-badge');
+  if (!badge) {
+    badge = document.createElement('div');
+    badge.className = 'np-gesture-badge';
+    art.appendChild(badge);
+  }
+  badge.textContent = txt;
+  badge.classList.add('show');
+  clearTimeout(window.__npHintT);
+  window.__npHintT = setTimeout(() => badge.classList.remove('show'), 520);
+}
+
+// 1. Mini-Player gestures: swipe left/right to skip, swipe up to open fullscreen
+(function initMiniGestures() {
+  const mp = document.getElementById('mini-player');
+  let sx = 0, sy = 0;
+  mp.addEventListener('touchstart', (e) => {
+    if (!e.touches.length) return;
+    sx = e.touches[0].clientX;
+    sy = e.touches[0].clientY;
+  }, { passive: true });
+  mp.addEventListener('touchend', (e) => {
+    if (!gesturePrefs.playerGestures || !e.changedTouches.length) return;
+    const dx = e.changedTouches[0].clientX - sx;
+    const dy = e.changedTouches[0].clientY - sy;
+    if (Math.abs(dx) > 52 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+      if (dx < 0) { Native && Native.nextTrack(); toast('⏭ Siguiente'); }
+      else { Native && Native.prevTrack(); toast('⏮ Anterior'); }
+    } else if (dy < -44 && Math.abs(dy) > Math.abs(dx) * 1.4) {
+      npSheet.classList.add('open');
+    }
+  }, { passive: true });
+})();
+
+// 2. Fullscreen Now Playing cover gestures: swipe L/R = skip, double-tap L/R = -10s/+10s, swipe down = close
+(function initNpGestures() {
+  const art = document.getElementById('np-art');
+  let sx = 0, sy = 0, lastTapTime = 0;
+  art.addEventListener('touchstart', (e) => {
+    if (!e.touches.length) return;
+    sx = e.touches[0].clientX;
+    sy = e.touches[0].clientY;
+  }, { passive: true });
+  art.addEventListener('touchend', (e) => {
+    if (!gesturePrefs.playerGestures || !e.changedTouches.length) return;
+    const ex = e.changedTouches[0].clientX;
+    const ey = e.changedTouches[0].clientY;
+    const dx = ex - sx;
+    const dy = ey - sy;
+    if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+      if (dx < 0) { Native && Native.nextTrack(); showNpGestureHint('⏭ Siguiente'); }
+      else { Native && Native.prevTrack(); showNpGestureHint('⏮ Anterior'); }
+      return;
+    }
+    if (dy > 75 && Math.abs(dy) > Math.abs(dx) * 1.5) {
+      npSheet.classList.remove('open');
+      return;
+    }
+    if (Math.abs(dx) < 18 && Math.abs(dy) < 18) {
+      const now = Date.now();
+      if (now - lastTapTime < 310) {
+        const rect = art.getBoundingClientRect();
+        const isRight = (ex - rect.left) > (rect.width / 2);
+        if (Native && typeof Native.seekRelative === 'function') {
+          Native.seekRelative(isRight ? 10000 : -10000);
+          showNpGestureHint(isRight ? '+10s ↻' : '↺ -10s');
+        }
+        lastTapTime = 0;
+      } else {
+        lastTapTime = now;
+      }
+    }
+  }, { passive: true });
+
+  // Swipe down anywhere on top area of Now Playing to close
+  let nsx = 0, nsy = 0;
+  npSheet.addEventListener('touchstart', (e) => {
+    if (!e.touches.length || e.target.closest('input, button')) return;
+    nsx = e.touches[0].clientX;
+    nsy = e.touches[0].clientY;
+  }, { passive: true });
+  npSheet.addEventListener('touchend', (e) => {
+    if (!gesturePrefs.playerGestures || !e.changedTouches.length || !nsy) return;
+    const dx = e.changedTouches[0].clientX - nsx;
+    const dy = e.changedTouches[0].clientY - nsy;
+    nsy = 0;
+    if (dy > 95 && Math.abs(dy) > Math.abs(dx) * 1.6) {
+      npSheet.classList.remove('open');
+    }
+  }, { passive: true });
+})();
+
+// 3. Horizontal swipe between the 5 main views (smartly skips carousels, chips, sliders & modals)
+(function initMainTabSwipe() {
+  let sx = 0, sy = 0, blocked = false;
+  document.body.addEventListener('touchstart', (e) => {
+    blocked = true;
+    if (!gesturePrefs.tabSwipe || !e.touches.length) return;
+    if (npSheet.classList.contains('open')) return;
+    if (document.querySelector('.modal-bg.open')) return;
+    if (e.target.closest('.carousel, .chips, .shortcut-strip, .mini-player, input, textarea')) return;
+    if (!MAIN_TABS.includes(currentViewName)) return;
+    blocked = false;
+    sx = e.touches[0].clientX;
+    sy = e.touches[0].clientY;
+  }, { passive: true });
+  document.body.addEventListener('touchend', (e) => {
+    if (blocked || !e.changedTouches.length) return;
+    const dx = e.changedTouches[0].clientX - sx;
+    const dy = e.changedTouches[0].clientY - sy;
+    if (Math.abs(dx) > 78 && Math.abs(dx) > Math.abs(dy) * 1.85) {
+      const idx = MAIN_TABS.indexOf(currentViewName);
+      if (idx < 0) return;
+      const nextIdx = dx < 0 ? idx + 1 : idx - 1;
+      if (nextIdx >= 0 && nextIdx < MAIN_TABS.length) {
+        switchView(MAIN_TABS[nextIdx]);
+      }
+    }
+  }, { passive: true });
+})();
+
+function syncFavIcons() {
+  const liked = favIds.has(currentState.id);
+  ['np-fav'].forEach((id) => {
+    const b = document.getElementById(id);
+    if (!b) return;
+    b.classList.toggle('liked', liked);
+    const p = b.querySelector('path');
+    if (p) p.setAttribute('fill', liked ? 'currentColor' : 'none');
+  });
+}
+
+function syncDynamicTheme(st) {
+  const t = localTracks.find((x) => x.id === st.id) || livanSearchTracks.find((x) => x.id === st.id) || onlineSearchTracks.find((x) => x.id === st.id) || st;
+  const art = (t && t.artUrl) || artMap[st.id];
+  document.documentElement.style.setProperty('--dyn-color', trackTint(t));
+  document.getElementById('np-genre-pill').textContent = (t && t.genre) ? t.genre : (st.quality || 'HI-FI');
+  const miniArt = document.getElementById('mini-art');
+  const npArt = document.getElementById('np-art');
+  if (art) {
+    miniArt.innerHTML = '<img src="' + art + '" />';
+    npArt.innerHTML = '<img src="' + art + '" />';
+  } else {
+    const letter = (st.title || 'L')[0].toUpperCase();
+    miniArt.style.background = trackGradient(t); miniArt.textContent = letter;
+    npArt.style.background = trackGradient(t); npArt.textContent = letter;
+  }
+}
+
+window.__setSafeInsets = (topDp, botDp) => {
+  document.documentElement.style.setProperty('--safe-top', Math.max(24, topDp) + 'px');
+  document.documentElement.style.setProperty('--safe-bottom', Math.max(14, botDp) + 'px');
+};
+window.__onPermissionsUpdated = () => { scanLibrary(); syncWatchPanel(); };
+let artRefreshTimer = null;
+window.__onTrackArt = (id, dataUrl) => {
+  artMap[id] = dataUrl;
+  applyTrackArtToDom(id, dataUrl);
+  if (id === currentState.id) syncDynamicTheme(currentState);
+  clearTimeout(artRefreshTimer);
+  artRefreshTimer = setTimeout(() => { renderGenresView(); }, 900);
+};
+window.__onDownloadProgress = (name, pct) => toast('Descargando ' + pct + '%...');
+window.__onDownloadDone = (ok, msg) => {
+  toast(msg);
+  if (ok) { scanLibrary(); switchView('downloads', 'library'); }
+};
+window.__onServerUpload = (fileName) => {
+  toast('Nueva canción recibida: ' + fileName);
+  setTimeout(scanLibrary, 500);
+};
+
+const PLAY_SVG = '<polygon points="6,4 20,12 6,20"/>';
+const PAUSE_SVG = '<rect x="5" y="4" width="5" height="16" rx="1"/><rect x="14" y="4" width="5" height="16" rx="1"/>';
+
+function pollState() {
+  if (!Native) return;
+  try {
+    const st = JSON.parse(Native.getState() || '{}');
+    const changedTrack = st.id !== currentState.id;
+    currentState = st;
+
+    if (changedTrack) {
+      if (st.id && !artMap[st.id]) Native.requestTrackArt(st.id, st.uri || '', st.title || '', st.artist || '');
+      syncDynamicTheme(st);
+      syncFavIcons();
+      syncWatchPanel();
+      document.querySelectorAll('.track-row.active').forEach((r) => r.classList.remove('active'));
+      if (st.id) document.querySelectorAll('.track-row[data-tid="' + st.id + '"]').forEach((r) => r.classList.add('active'));
+    }
+
+    const playing = Boolean(st.isPlaying);
+    const uiKey = [st.title, st.artist, st.isPreparing, playing, st.shuffle, st.repeatMode, st.loudnessOn, st.sleepSec, st.sessionActive].join('|');
+    if (uiKey !== lastPolledKey) {
+      lastPolledKey = uiKey;
+      document.getElementById('mini-title').textContent = st.title || 'LIVAN PREMIUM';
+      document.getElementById('mini-artist').textContent = st.isPreparing ? 'Cargando audio...' : (st.artist || 'Usuario LIVAN VIP');
+      document.getElementById('np-title').textContent = st.title || 'LIVAN PREMIUM';
+      document.getElementById('np-artist').textContent = st.artist || 'Usuario LIVAN VIP';
+      document.getElementById('np-source').textContent = st.remote ? 'LIVAN PREMIUM · STREAMING' : 'LIVAN PREMIUM · OFFLINE VIP';
+      document.getElementById('np-quality-pill').textContent = (st.quality || 'HI-FI') + (st.sessionActive ? ' · ⌚ FIT3' : '');
+      document.getElementById('mini-play-ico').innerHTML = playing ? PAUSE_SVG : PLAY_SVG;
+      document.getElementById('np-play-ico').innerHTML = playing ? PAUSE_SVG : PLAY_SVG;
+      document.getElementById('np-art').classList.toggle('paused', !playing);
+      document.getElementById('np-shuffle').classList.toggle('on', Boolean(st.shuffle));
+      document.getElementById('np-repeat').classList.toggle('on', (st.repeatMode || 0) > 0);
+      const loudBtn = document.getElementById('btn-loudness');
+      loudBtn.textContent = st.loudnessOn ? 'ON' : 'OFF';
+      loudBtn.classList.toggle('active', Boolean(st.loudnessOn));
+      const sleepTxt = st.sleepSec > 0 ? Math.ceil(st.sleepSec / 60) + ' min' : '';
+      document.getElementById('sleep-status').textContent = sleepTxt ? sleepTxt + ' restantes' : 'Apagado';
+      document.getElementById('np-sleep-pill').textContent = sleepTxt ? 'Sueño: ' + sleepTxt : '';
+      syncWatchPanel();
+    }
+
+    const dur = Math.max(1000, st.duration || 1000);
+    const pos = Math.min(dur, st.position || 0);
+    document.getElementById('mini-prog-fill').style.width = ((pos / dur) * 100) + '%';
+    if (!seeking) { npSeek.max = dur; npSeek.value = pos; }
+    document.getElementById('np-cur').textContent = fmtTime(pos);
+    document.getElementById('np-dur').textContent = fmtTime(st.duration || 0);
+
+    if (npSheet.classList.contains('open')) {
+      specBars.forEach((b, i) => {
+        if (!playing) b.style.height = '4px';
+        else {
+          const wave = 5 + Math.floor(Math.random() * 17 * (0.65 + 0.35 * Math.sin(Date.now() * 0.008 + i)));
+          b.style.height = wave + 'px';
+        }
+      });
+    }
+  } catch {}
+}
+
+loadMeta();
+loadGesturePrefs();
+scanLibrary();
+refreshMyServerStatus();
+pingLivanServer(false);
+syncWatchPanel();
+setInterval(pollState, 350);
+</script>
+</body>
+</html>

@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="shortcut_shuffle"
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_shuffle"
+        android:shortcutShortLabel="@string/sc_shuffle_short"
+        android:shortcutLongLabel="@string/sc_shuffle_long">
+        <intent
+            android:action="com.aurawave.music.SHORTCUT_SHUFFLE"
+            android:targetPackage="com.aurawave.music"
+            android:targetClass="com.aurawave.music.MainActivity" />
+    </shortcut>
+
+    <shortcut
+        android:shortcutId="shortcut_favs"
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_favs"
+        android:shortcutShortLabel="@string/sc_favs_short"
+        android:shortcutLongLabel="@string/sc_favs_long">
+        <intent
+            android:action="com.aurawave.music.SHORTCUT_FAVS"
+            android:targetPackage="com.aurawave.music"
+            android:targetClass="com.aurawave.music.MainActivity" />
+    </shortcut>
+
+    <shortcut
+        android:shortcutId="shortcut_youtube"
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_youtube"
+        android:shortcutShortLabel="@string/sc_youtube_short"
+        android:shortcutLongLabel="@string/sc_youtube_long">
+        <intent
+            android:action="com.aurawave.music.SHORTCUT_YOUTUBE"
+            android:targetPackage="com.aurawave.music"
+            android:targetClass="com.aurawave.music.MainActivity" />
+    </shortcut>
+
+    <shortcut
+        android:shortcutId="shortcut_downloads"
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_downloads"
+        android:shortcutShortLabel="@string/sc_downloads_short"
+        android:shortcutLongLabel="@string/sc_downloads_long">
+        <intent
+            android:action="com.aurawave.music.SHORTCUT_DOWNLOADS"
+            android:targetPackage="com.aurawave.music"
+            android:targetClass="com.aurawave.music.MainActivity" />
+    </shortcut>
+</shortcuts>

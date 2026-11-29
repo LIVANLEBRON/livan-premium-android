@@ -1,0 +1,1446 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
+<meta name="theme-color" content="#08080A" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<title>LIVAN PREMIUM · Web Wi-Fi</title>
+<style>
+:root {
+  --bg: #08080A;
+  --bg2: #111116;
+  --card: rgba(255,255,255,0.045);
+  --card-hi: rgba(255,255,255,0.085);
+  --border: rgba(255,255,255,0.09);
+  --gold: #E5BE53;
+  --gold-hi: #F7DA82;
+  --gold-dim: rgba(229,190,83,0.16);
+  --green: #22C55E;
+  --text: #F8FAFC;
+  --dim: #9CA3AF;
+  --dyn: rgba(229,190,83,0.22);
+  --nav-h: 66px;
+  --mini-h: 66px;
+  --radius: 16px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html, body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Inter, sans-serif;
+  min-height: 100%;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+body {
+  background-image:
+    radial-gradient(ellipse 80% 42% at 50% -8%, var(--dyn), transparent 65%),
+    radial-gradient(ellipse 60% 35% at 100% 100%, rgba(229,190,83,0.07), transparent 60%);
+  padding-bottom: calc(var(--nav-h) + var(--mini-h) + 26px + env(safe-area-inset-bottom, 0px));
+}
+a { color: inherit; text-decoration: none; }
+button { font-family: inherit; color: inherit; border: none; background: none; cursor: pointer; }
+input { font-family: inherit; color: var(--text); }
+
+/* Header */
+.topbar {
+  position: sticky; top: 0; z-index: 40;
+  backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+  background: rgba(8,8,10,0.82);
+  border-bottom: 1px solid var(--border);
+  padding: calc(10px + env(safe-area-inset-top, 0px)) 16px 10px;
+}
+.topbar-inner {
+  max-width: 980px; margin: 0 auto;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+}
+.brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.brand-logo {
+  width: 38px; height: 38px; border-radius: 12px; overflow: hidden; flex-shrink: 0;
+  background: linear-gradient(135deg, #E5BE53, #9A6B16);
+  box-shadow: 0 4px 16px rgba(229,190,83,0.28);
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 900; color: #08080A; font-size: 1.05rem;
+}
+.brand-logo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.brand-text { min-width: 0; }
+.brand-name {
+  font-size: 1rem; font-weight: 900; letter-spacing: 0.4px;
+  background: linear-gradient(90deg, #FFF, #F7DA82 65%, #E5BE53);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.brand-sub {
+  font-size: 0.72rem; color: var(--dim); display: flex; align-items: center; gap: 6px; margin-top: 1px;
+}
+.dot-live {
+  width: 7px; height: 7px; border-radius: 50%; background: var(--green);
+  box-shadow: 0 0 8px var(--green); display: inline-block; flex-shrink: 0;
+}
+.top-actions { display: flex; align-items: center; gap: 8px; }
+.icon-pill {
+  height: 36px; padding: 0 12px; border-radius: 999px;
+  background: var(--card); border: 1px solid var(--border);
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 0.76rem; font-weight: 700; color: var(--gold-hi);
+  transition: transform 0.14s, background 0.15s;
+}
+.icon-pill:active { transform: scale(0.95); background: var(--card-hi); }
+
+/* Layout container */
+.shell { max-width: 980px; margin: 0 auto; padding: 14px 14px 10px; }
+.view { display: none; animation: fadeIn 0.2s ease; }
+.view.active { display: block; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+/* Hero Banner */
+.hero {
+  position: relative; overflow: hidden;
+  border-radius: 22px; padding: 18px 18px 16px;
+  background:
+    radial-gradient(circle at 90% 10%, rgba(229,190,83,0.28), transparent 52%),
+    linear-gradient(135deg, #19150E 0%, #121218 55%, #0D0E14 100%);
+  border: 1px solid rgba(229,190,83,0.26);
+  margin-bottom: 14px;
+}
+.hero-kicker {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 0.68rem; font-weight: 800; letter-spacing: 0.9px; text-transform: uppercase;
+  color: var(--gold-hi); background: rgba(229,190,83,0.14);
+  border: 1px solid rgba(229,190,83,0.3); padding: 4px 10px; border-radius: 999px;
+}
+.hero h1 { font-size: 1.32rem; font-weight: 900; margin-top: 9px; line-height: 1.2; }
+.hero p { font-size: 0.8rem; color: var(--dim); margin-top: 5px; line-height: 1.45; }
+.hero-btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 13px; }
+
+/* Buttons */
+.btn-gold {
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  padding: 10px 16px; border-radius: 999px; font-weight: 800; font-size: 0.8rem;
+  background: linear-gradient(135deg, #F7DA82, #D4A12A); color: #09090B;
+  box-shadow: 0 6px 18px rgba(229,190,83,0.28);
+  transition: transform 0.14s, opacity 0.14s;
+}
+.btn-gold:active { transform: scale(0.96); }
+.btn-gold:disabled { opacity: 0.55; cursor: wait; }
+.btn-ghost {
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  padding: 10px 15px; border-radius: 999px; font-weight: 700; font-size: 0.8rem;
+  background: rgba(255,255,255,0.07); border: 1px solid var(--border); color: var(--text);
+  transition: transform 0.14s, background 0.14s;
+}
+.btn-ghost:active { transform: scale(0.96); background: rgba(255,255,255,0.13); }
+.btn-green {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  padding: 9px 14px; border-radius: 999px; font-weight: 800; font-size: 0.78rem;
+  background: rgba(34,197,94,0.16); border: 1px solid rgba(34,197,94,0.38); color: #86EFAC;
+}
+
+/* Search Box */
+.search-bar {
+  display: flex; align-items: center; gap: 9px;
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(255,255,255,0.12);
+  border-radius: 16px; padding: 9px 12px;
+  margin-bottom: 11px;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.search-bar:focus-within {
+  border-color: rgba(229,190,83,0.65);
+  box-shadow: 0 0 0 3px rgba(229,190,83,0.12);
+}
+.search-bar input {
+  flex: 1; min-width: 0; background: none; border: none; outline: none;
+  font-size: 0.9rem; color: var(--text);
+}
+.search-bar input::placeholder { color: #7C8292; }
+.clear-x {
+  width: 26px; height: 26px; border-radius: 50%;
+  background: rgba(255,255,255,0.1); color: var(--dim);
+  display: none; align-items: center; justify-content: center; font-size: 0.9rem;
+}
+
+/* Chips */
+.chips {
+  display: flex; gap: 7px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 12px;
+  scrollbar-width: none;
+}
+.chips::-webkit-scrollbar { display: none; }
+.chip {
+  flex-shrink: 0; padding: 7px 13px; border-radius: 999px;
+  background: var(--card); border: 1px solid var(--border);
+  font-size: 0.76rem; font-weight: 700; color: var(--dim);
+  transition: all 0.15s;
+}
+.chip.active {
+  background: var(--gold-dim); border-color: rgba(229,190,83,0.6); color: var(--gold-hi);
+}
+
+/* Section status */
+.sec-meta {
+  display: flex; align-items: center; justify-content: space-between;
+  font-size: 0.76rem; color: var(--dim); margin: 4px 2px 10px;
+}
+.sec-meta strong { color: var(--gold-hi); }
+
+/* Track rows */
+.track-list { display: flex; flex-direction: column; gap: 7px; }
+.track-row {
+  display: flex; align-items: center; gap: 11px;
+  padding: 9px 10px; border-radius: 15px;
+  background: var(--card); border: 1px solid rgba(255,255,255,0.05);
+  transition: background 0.14s, border-color 0.14s;
+}
+.track-row:hover { background: var(--card-hi); }
+.track-row.playing {
+  background: linear-gradient(90deg, rgba(229,190,83,0.16), rgba(229,190,83,0.04));
+  border-color: rgba(229,190,83,0.45);
+}
+.tr-art {
+  position: relative; width: 50px; height: 50px; border-radius: 11px;
+  overflow: hidden; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 900; font-size: 1.15rem; color: rgba(255,255,255,0.92);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.35);
+}
+.tr-art img {
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+  opacity: 0; transition: opacity 0.25s ease;
+}
+.tr-art img.loaded { opacity: 1; }
+.tr-art .eq-wave {
+  position: absolute; inset: 0; background: rgba(0,0,0,0.48);
+  display: none; align-items: flex-end; justify-content: center; gap: 3px; padding-bottom: 12px;
+}
+.track-row.playing .tr-art .eq-wave { display: flex; }
+.eq-wave span {
+  width: 3.5px; border-radius: 3px; background: var(--gold-hi);
+  animation: eqBar 0.75s ease-in-out infinite alternate;
+}
+.eq-wave span:nth-child(1) { height: 10px; animation-delay: 0s; }
+.eq-wave span:nth-child(2) { height: 18px; animation-delay: 0.2s; }
+.eq-wave span:nth-child(3) { height: 12px; animation-delay: 0.4s; }
+@keyframes eqBar { from { transform: scaleY(0.35); } to { transform: scaleY(1); } }
+
+.tr-info { flex: 1; min-width: 0; cursor: pointer; }
+.tr-title {
+  font-size: 0.89rem; font-weight: 700; color: var(--text);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.track-row.playing .tr-title { color: var(--gold-hi); }
+.tr-sub {
+  display: flex; align-items: center; gap: 6px; margin-top: 3px;
+  font-size: 0.73rem; color: var(--dim); overflow: hidden;
+}
+.tr-artist { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tag {
+  flex-shrink: 0; font-size: 0.63rem; font-weight: 800; padding: 2px 6px; border-radius: 6px;
+  background: rgba(255,255,255,0.08); color: #CBD5E1;
+}
+.tag.gold { background: rgba(229,190,83,0.16); color: var(--gold-hi); }
+.tag.yt { background: rgba(239,68,68,0.18); color: #FCA5A5; }
+
+.tr-actions { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+.act-btn {
+  width: 36px; height: 36px; border-radius: 10px;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: rgba(255,255,255,0.05); color: var(--dim);
+  transition: transform 0.12s, background 0.15s, color 0.15s;
+}
+.act-btn:active { transform: scale(0.9); }
+.act-btn.liked { color: #F43F5E; background: rgba(244,63,94,0.14); }
+.act-btn.dl { color: var(--gold-hi); background: rgba(229,190,83,0.13); border: 1px solid rgba(229,190,83,0.28); }
+.act-btn.host { color: #86EFAC; background: rgba(34,197,94,0.12); border: 1px solid rgba(34,197,94,0.26); }
+
+/* YouTube Card */
+.yt-card {
+  display: flex; flex-direction: column; gap: 10px;
+  padding: 11px; border-radius: 16px;
+  background: var(--card); border: 1px solid var(--border);
+}
+.yt-top { display: flex; align-items: center; gap: 11px; cursor: pointer; }
+.yt-thumb {
+  position: relative; width: 88px; height: 56px; border-radius: 10px; overflow: hidden;
+  flex-shrink: 0; background: #18181F;
+}
+.yt-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.yt-dur {
+  position: absolute; right: 4px; bottom: 4px;
+  background: rgba(0,0,0,0.8); color: #FFF; font-size: 0.65rem; font-weight: 700;
+  padding: 1px 5px; border-radius: 4px;
+}
+.yt-btns { display: grid; grid-template-columns: 1fr 1fr auto; gap: 7px; }
+.yt-btn {
+  height: 35px; padding: 0 11px; border-radius: 10px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  font-size: 0.75rem; font-weight: 800;
+  transition: transform 0.12s, opacity 0.15s;
+}
+.yt-btn:active { transform: scale(0.96); }
+.yt-btn:disabled { opacity: 0.55; cursor: wait; }
+.yt-btn.play { background: rgba(255,255,255,0.09); color: #FFF; border: 1px solid var(--border); }
+.yt-btn.dl { background: linear-gradient(135deg, #F7DA82, #D4A12A); color: #08080A; }
+.yt-btn.save { background: rgba(34,197,94,0.14); color: #86EFAC; border: 1px solid rgba(34,197,94,0.34); }
+
+/* Genre Grid */
+.genre-grid {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px;
+}
+@media (min-width: 680px) { .genre-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.genre-card {
+  position: relative; overflow: hidden; min-height: 98px;
+  padding: 14px; border-radius: 18px;
+  border: 1px solid rgba(255,255,255,0.12);
+  display: flex; flex-direction: column; justify-content: space-between;
+  cursor: pointer; transition: transform 0.14s;
+}
+.genre-card:active { transform: scale(0.97); }
+.genre-card.wide { grid-column: 1 / -1; min-height: 106px; border-color: rgba(229,190,83,0.55); }
+.genre-card h3 { font-size: 1rem; font-weight: 900; z-index: 2; max-width: 74%; }
+.genre-card p { font-size: 0.74rem; color: rgba(255,255,255,0.84); z-index: 2; margin-top: 4px; }
+.genre-deco {
+  position: absolute; right: -8px; bottom: -10px; width: 70px; height: 70px;
+  border-radius: 12px; object-fit: cover; transform: rotate(14deg);
+  box-shadow: 0 8px 20px rgba(0,0,0,0.5); opacity: 0.92;
+}
+
+/* Panel & Upload */
+.panel {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 18px; padding: 16px; margin-bottom: 12px;
+}
+.panel h3 { font-size: 0.98rem; font-weight: 800; margin-bottom: 5px; }
+.panel p { font-size: 0.78rem; color: var(--dim); line-height: 1.45; }
+.dropzone {
+  margin-top: 12px; border: 2px dashed rgba(229,190,83,0.42); border-radius: 16px;
+  padding: 24px 16px; text-align: center; background: rgba(229,190,83,0.05);
+  cursor: pointer; transition: background 0.15s, border-color 0.15s;
+}
+.dropzone.over { background: rgba(229,190,83,0.14); border-color: var(--gold-hi); }
+.url-pill {
+  margin-top: 10px; padding: 11px 13px; border-radius: 12px;
+  background: #050507; border: 1px solid var(--border);
+  font-family: ui-monospace, monospace; font-size: 0.84rem; color: var(--gold-hi);
+  word-break: break-all; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+}
+.up-item {
+  margin-top: 8px; padding: 9px 11px; border-radius: 11px;
+  background: rgba(255,255,255,0.04); border: 1px solid var(--border);
+  font-size: 0.78rem; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+}
+
+/* Mini Player */
+.mini-player {
+  position: fixed; left: 10px; right: 10px;
+  bottom: calc(var(--nav-h) + 8px + env(safe-area-inset-bottom, 0px));
+  max-width: 960px; margin: 0 auto; z-index: 60;
+  background: rgba(20,20,27,0.94);
+  backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px);
+  border: 1px solid rgba(229,190,83,0.34);
+  border-radius: 16px; overflow: hidden;
+  box-shadow: 0 12px 32px rgba(0,0,0,0.65);
+  display: none;
+}
+.mini-player.show { display: block; }
+.mini-row { display: flex; align-items: center; gap: 10px; padding: 8px 10px; }
+.mini-art {
+  width: 44px; height: 44px; border-radius: 10px; overflow: hidden; flex-shrink: 0;
+  background: linear-gradient(135deg, #E5BE53, #78500D);
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 900; color: #08080A; position: relative;
+}
+.mini-art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.mini-meta { flex: 1; min-width: 0; cursor: pointer; }
+.mini-title { font-size: 0.85rem; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mini-artist { font-size: 0.72rem; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mini-ctrls { display: flex; align-items: center; gap: 2px; }
+.m-btn {
+  width: 36px; height: 36px; border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center;
+  color: var(--text);
+}
+.m-btn.play { color: var(--gold-hi); background: rgba(229,190,83,0.14); }
+.mini-bar { height: 3px; background: rgba(255,255,255,0.09); width: 100%; }
+.mini-bar-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #E5BE53, #FFF3B0); transition: width 0.25s linear; }
+
+/* Bottom Nav */
+.bnav {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 55;
+  height: calc(var(--nav-h) + env(safe-area-inset-bottom, 0px));
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  background: rgba(10,10,13,0.94);
+  backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+  border-top: 1px solid var(--border);
+  display: flex; justify-content: center;
+}
+.bnav-inner {
+  width: 100%; max-width: 980px;
+  display: grid; grid-template-columns: repeat(4, 1fr);
+}
+.ntab {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  color: #7D8494; font-size: 0.69rem; font-weight: 700; transition: color 0.15s;
+}
+.ntab.active { color: var(--gold-hi); }
+.ntab svg { width: 21px; height: 21px; }
+
+/* Fullscreen Now Playing Sheet */
+.np-sheet {
+  position: fixed; inset: 0; z-index: 90;
+  background:
+    radial-gradient(circle at 50% 18%, var(--dyn), transparent 58%),
+    linear-gradient(180deg, #15141C 0%, #070709 100%);
+  display: flex; flex-direction: column;
+  padding: calc(14px + env(safe-area-inset-top, 0px)) 20px calc(22px + env(safe-area-inset-bottom, 0px));
+  transform: translateY(105%); transition: transform 0.28s cubic-bezier(.22,1,.36,1);
+  overflow-y: auto;
+}
+.np-sheet.open { transform: translateY(0); }
+.np-inner { width: 100%; max-width: 460px; margin: 0 auto; display: flex; flex-direction: column; flex: 1; }
+.np-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
+.np-pill {
+  font-size: 0.7rem; font-weight: 800; letter-spacing: 0.7px; text-transform: uppercase;
+  padding: 5px 11px; border-radius: 999px;
+  background: rgba(229,190,83,0.16); color: var(--gold-hi); border: 1px solid rgba(229,190,83,0.34);
+}
+.np-art-wrap {
+  width: min(76vw, 310px); height: min(76vw, 310px);
+  margin: 4px auto 22px; border-radius: 26px; overflow: hidden;
+  background: linear-gradient(135deg, #E5BE53, #4F3609);
+  box-shadow: 0 24px 60px rgba(0,0,0,0.72), 0 0 0 1px rgba(255,255,255,0.12);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 4.5rem; font-weight: 900; color: rgba(255,255,255,0.9); position: relative;
+}
+.np-art-wrap img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.np-titles { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+.np-title { font-size: 1.25rem; font-weight: 900; line-height: 1.25; }
+.np-artist { font-size: 0.88rem; color: var(--dim); margin-top: 3px; }
+.np-seek-wrap { margin: 8px 0 18px; }
+.np-seek {
+  width: 100%; accent-color: var(--gold); height: 5px; cursor: pointer;
+}
+.np-times { display: flex; justify-content: space-between; font-size: 0.73rem; color: var(--dim); margin-top: 5px; }
+.np-ctrls {
+  display: flex; align-items: center; justify-content: space-between; margin: 4px 0 20px;
+}
+.np-btn {
+  width: 46px; height: 46px; border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center; color: var(--dim);
+}
+.np-btn.on { color: var(--gold-hi); background: rgba(229,190,83,0.16); }
+.np-btn.big {
+  width: 66px; height: 66px;
+  background: linear-gradient(135deg, #F7DA82, #D4A12A); color: #08080A;
+  box-shadow: 0 10px 30px rgba(229,190,83,0.4);
+}
+.np-footer { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-top: auto; }
+
+/* Toast & Loader */
+.toast {
+  position: fixed; left: 50%; bottom: calc(var(--nav-h) + var(--mini-h) + 18px);
+  transform: translateX(-50%) translateY(18px); opacity: 0; pointer-events: none; z-index: 120;
+  background: rgba(16,16,22,0.96); color: #FFF; border: 1px solid rgba(229,190,83,0.45);
+  padding: 10px 16px; border-radius: 999px; font-size: 0.8rem; font-weight: 700;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.6); transition: all 0.22s; max-width: 90vw; text-align: center;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+.empty-box {
+  text-align: center; padding: 34px 18px; color: var(--dim); font-size: 0.85rem;
+  background: var(--card); border: 1px solid var(--border); border-radius: 18px;
+}
+.spin {
+  width: 24px; height: 24px; border-radius: 50%; margin: 0 auto 10px;
+  border: 3px solid rgba(229,190,83,0.2); border-top-color: var(--gold-hi);
+  animation: rot 0.75s linear infinite;
+}
+@keyframes rot { to { transform: rotate(360deg); } }
+.back-row { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+.back-btn {
+  width: 38px; height: 38px; border-radius: 12px;
+  background: var(--card); border: 1px solid var(--border);
+  display: inline-flex; align-items: center; justify-content: center; color: var(--text);
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <div class="brand-logo">
+        <img src="/logo.png" alt="L" onerror="this.remove()" />
+        <span>L</span>
+      </div>
+      <div class="brand-text">
+        <div class="brand-name">LIVAN PREMIUM WEB</div>
+        <div class="brand-sub"><span class="dot-live"></span><span id="srv-meta">Conectando con biblioteca...</span></div>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button class="icon-pill" id="btn-top-shuffle" title="Aleatorio sin repetir">🔀 Aleatorio</button>
+      <button class="icon-pill" id="btn-top-refresh" title="Actualizar biblioteca">↻</button>
+    </div>
+  </div>
+</header>
+
+<main class="shell">
+
+  <!-- TAB 1: BIBLIOTECA DEL CELULAR ANFITRIÓN -->
+  <section id="view-library" class="view active">
+    <div class="hero">
+      <span class="hero-kicker">✦ SIN INSTALAR NADA · MODO WIFI VIP</span>
+      <h1 id="hero-title">Biblioteca Compartida</h1>
+      <p>Escucha en vivo con pantalla apagada, reproduce en aleatorio sin repetir, o descarga cualquier canción directo a tu celular.</p>
+      <div class="hero-btns">
+        <button class="btn-gold" id="btn-play-all">▶ Reproducir todo</button>
+        <button class="btn-ghost" id="btn-shuffle-all">🔀 Aleatorio sin repetir</button>
+        <button class="btn-ghost" id="btn-go-yt">🔍 Buscar en YouTube</button>
+      </div>
+    </div>
+
+    <div class="search-bar">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#E5BE53" stroke-width="2.3"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      <input id="lib-search" type="search" placeholder="Buscar canción, artista o género..." autocomplete="off" />
+      <button class="clear-x" id="lib-clear">✕</button>
+    </div>
+
+    <div class="chips" id="lib-chips">
+      <button class="chip active" data-filter="all">Todas</button>
+      <button class="chip" data-filter="favs">♥ Mis Favoritas</button>
+      <button class="chip" data-filter="az">A–Z</button>
+      <button class="chip" data-filter="artist">Artista</button>
+      <button class="chip" data-filter="downloaded">Recientes</button>
+    </div>
+
+    <div class="sec-meta">
+      <span id="lib-count">Cargando canciones...</span>
+      <span id="lib-mode-lbl"></span>
+    </div>
+    <div id="lib-list" class="track-list"></div>
+    <div id="lib-more-wrap" style="text-align:center;margin-top:14px;display:none;">
+      <button class="btn-ghost" id="btn-lib-more">Mostrar más canciones</button>
+    </div>
+  </section>
+
+  <!-- TAB 2: YOUTUBE BUSCAR + ESCUCHAR + DESCARGAR -->
+  <section id="view-youtube" class="view">
+    <div class="hero" style="background:radial-gradient(circle at 90% 10%, rgba(239,68,68,0.22), transparent 50%), linear-gradient(135deg, #1B1114 0%, #121218 65%); border-color: rgba(239,68,68,0.3);">
+      <span class="hero-kicker" style="color:#FCA5A5;background:rgba(239,68,68,0.16);border-color:rgba(239,68,68,0.34);">▶ YOUTUBE M4A DIRECTO</span>
+      <h1>Busca y Baja tu Propia Música</h1>
+      <p>Escribe el nombre de una canción, artista o pega un link de YouTube. Escúchala aquí o descárgala directo en M4A a tu propio celular.</p>
+    </div>
+
+    <div class="search-bar">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FCA5A5" stroke-width="2.3"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      <input id="yt-input" type="search" placeholder="Ej: Romeo Santos, Barak, Bad Bunny o pega link..." autocomplete="off" />
+      <button class="btn-gold" id="btn-yt-go" style="padding:7px 14px;font-size:0.76rem;">Buscar</button>
+    </div>
+
+    <div class="chips" id="yt-chips">
+      <button class="chip" data-q="musica cristiana adoracion alabanzas">✝ Cristiana</button>
+      <button class="chip" data-q="bachata dominicana exitos">Bachata</button>
+      <button class="chip" data-q="salsa romantica y brava">Salsa</button>
+      <button class="chip" data-q="dembow dominicano 2026">Dembow</button>
+      <button class="chip" data-q="reggaeton exitos 2026">Reggaetón</button>
+      <button class="chip" data-q="merengue dominicano clasico">Merengue</button>
+      <button class="chip" data-q="baladas romanticas en espanol">Baladas</button>
+      <button class="chip" data-q="cumbia exitos">Cumbia</button>
+    </div>
+
+    <div class="sec-meta"><span id="yt-status">Busca cualquier canción de YouTube arriba</span></div>
+    <div id="yt-results" class="track-list">
+      <div class="empty-box">Escribe una canción o toca un género arriba para escuchar o bajar música directo a tu celular.</div>
+    </div>
+  </section>
+
+  <!-- TAB 3: GÉNEROS -->
+  <section id="view-genres" class="view">
+    <div id="genres-overview">
+      <div class="sec-meta">
+        <span>Explora por género</span>
+        <strong id="genres-total-lbl">0 géneros</strong>
+      </div>
+      <div id="genres-grid" class="genre-grid"></div>
+    </div>
+
+    <div id="genre-detail" style="display:none;">
+      <div class="back-row">
+        <button class="back-btn" id="btn-genre-back">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M15 18l-6-6 6-6"/></svg>
+        </button>
+        <div>
+          <div id="gd-name" style="font-size:1.1rem;font-weight:900;">Género</div>
+          <div id="gd-sub" style="font-size:0.74rem;color:var(--dim);">0 canciones</div>
+        </div>
+      </div>
+      <div class="hero-btns" style="margin-top:0;margin-bottom:12px;">
+        <button class="btn-gold" id="btn-gd-play">▶ Reproducir</button>
+        <button class="btn-ghost" id="btn-gd-shuffle">🔀 Aleatorio</button>
+      </div>
+      <div id="gd-list" class="track-list"></div>
+    </div>
+  </section>
+
+  <!-- TAB 4: COMPARTIR / SUBIR -->
+  <section id="view-share" class="view">
+    <div class="panel">
+      <h3>📤 Enviar Música al Celular Anfitrión</h3>
+      <p>Sube canciones MP3, M4A, FLAC, OGG o WAV desde este celular o PC y aparecerán al instante en <strong>LIVAN PREMIUM</strong>.</p>
+      <div class="dropzone" id="dropzone">
+        <div style="font-size:1.8rem;margin-bottom:6px;">🎵</div>
+        <div style="font-weight:800;font-size:0.9rem;color:var(--gold-hi);">Toca aquí o arrastra archivos de audio</div>
+        <div style="font-size:0.75rem;color:var(--dim);margin-top:4px;">Puedes elegir varias canciones a la vez</div>
+        <input id="file-input" type="file" accept="audio/*" multiple style="display:none;" />
+      </div>
+      <div id="upload-list"></div>
+    </div>
+
+    <div class="panel">
+      <h3>🌐 Enlace de este Servidor Wi-Fi</h3>
+      <p>Comparte esta dirección con cualquier otro celular conectado al mismo Wi-Fi o zona Wi-Fi (Hotspot). No necesitan instalar nada.</p>
+      <div class="url-pill">
+        <span id="share-url-txt">http://...</span>
+        <button class="btn-gold" id="btn-copy-url" style="padding:7px 12px;font-size:0.74rem;">Copiar</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3>📱 Úsala como App sin Descargar APK</h3>
+      <p>En Chrome o Safari toca el menú <strong>⋮</strong> (o Compartir) y elige <strong>"Agregar a la pantalla principal"</strong>. Tendrás LIVAN PREMIUM Web como ícono directo y con controles en pantalla apagada.</p>
+    </div>
+  </section>
+
+</main>
+
+<!-- MINI PLAYER -->
+<div class="mini-player" id="mini-player">
+  <div class="mini-row">
+    <div class="mini-art" id="mini-art">L</div>
+    <div class="mini-meta" id="mini-open">
+      <div class="mini-title" id="mini-title">Sin reproducción</div>
+      <div class="mini-artist" id="mini-artist">LIVAN PREMIUM Web</div>
+    </div>
+    <div class="mini-ctrls">
+      <button class="m-btn" id="m-prev" aria-label="Anterior">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor"><rect x="4" y="6" width="2.6" height="12"/><polygon points="19,6 8,12 19,18"/></svg>
+      </button>
+      <button class="m-btn play" id="m-play" aria-label="Play/Pausa">
+        <svg id="m-play-ico" width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><polygon points="6,4 20,12 6,20"/></svg>
+      </button>
+      <button class="m-btn" id="m-next" aria-label="Siguiente">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor"><polygon points="5,6 16,12 5,18"/><rect x="17.4" y="6" width="2.6" height="12"/></svg>
+      </button>
+    </div>
+  </div>
+  <div class="mini-bar"><div class="mini-bar-fill" id="mini-fill"></div></div>
+</div>
+
+<!-- BOTTOM NAVIGATION -->
+<nav class="bnav">
+  <div class="bnav-inner">
+    <button class="ntab active" data-tab="library">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+      <span>Biblioteca</span>
+    </button>
+    <button class="ntab" data-tab="youtube">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      <span>YouTube</span>
+    </button>
+    <button class="ntab" data-tab="genres">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+      <span>Géneros</span>
+    </button>
+    <button class="ntab" data-tab="share">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12"/><path d="M7 8l5-5 5 5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+      <span>Subir / Wi-Fi</span>
+    </button>
+  </div>
+</nav>
+
+<!-- FULLSCREEN NOW PLAYING SHEET -->
+<div class="np-sheet" id="np-sheet">
+  <div class="np-inner">
+    <div class="np-head">
+      <button class="back-btn" id="np-close" aria-label="Cerrar">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
+      <span class="np-pill" id="np-badge">LIVAN HI-FI</span>
+      <button class="back-btn" id="np-fav-btn" aria-label="Favorito">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21.3l7.8-7.8 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg>
+      </button>
+    </div>
+
+    <div class="np-art-wrap" id="np-art">L</div>
+
+    <div class="np-titles">
+      <div style="min-width:0;flex:1;">
+        <div class="np-title" id="np-title">Sin canción</div>
+        <div class="np-artist" id="np-artist">LIVAN PREMIUM</div>
+      </div>
+    </div>
+
+    <div class="np-seek-wrap">
+      <input type="range" id="np-seek" class="np-seek" min="0" max="1000" value="0" />
+      <div class="np-times"><span id="np-cur">0:00</span><span id="np-dur">0:00</span></div>
+    </div>
+
+    <div class="np-ctrls">
+      <button class="np-btn" id="np-shuf" title="Aleatorio sin repetir">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>
+      </button>
+      <button class="np-btn" id="np-prev" style="color:#FFF;">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor"><rect x="4" y="5" width="2.8" height="14"/><polygon points="19,5 8,12 19,19"/></svg>
+      </button>
+      <button class="np-btn big" id="np-play">
+        <svg id="np-play-ico" width="28" height="28" viewBox="0 0 24 24" fill="currentColor"><polygon points="6,4 20,12 6,20"/></svg>
+      </button>
+      <button class="np-btn" id="np-next" style="color:#FFF;">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor"><polygon points="5,5 16,12 5,19"/><rect x="17.2" y="5" width="2.8" height="14"/></svg>
+      </button>
+      <button class="np-btn" id="np-rep" title="Repetir">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+      </button>
+    </div>
+
+    <div class="np-footer">
+      <button class="btn-gold" id="np-dl-btn">⬇ Bajar a mi cel</button>
+      <button class="btn-ghost" id="np-queue-info">Cola: 0 / 0</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<audio id="audio" preload="metadata"></audio>
+
+<script>
+const audio = document.getElementById('audio');
+let allTracks = [];
+let libFilter = 'all';
+let libLimit = 80;
+let activeGenre = null;
+let favIds = new Set(JSON.parse(localStorage.getItem('livan_web_favs') || '[]'));
+
+// Playback queue + Fisher-Yates shuffle deck (no repeats!)
+let queue = [];
+let currentIdx = -1;
+let currentTrack = null;
+let shuffleOn = false;
+let shuffleDeck = [];
+let shufflePos = 0;
+let repeatMode = 0; // 0=off, 1=all, 2=one
+let seeking = false;
+
+const GRADIENTS = [
+  'linear-gradient(135deg,#8E6B1E,#3B2908)',
+  'linear-gradient(135deg,#2563EB,#1E1B4B)',
+  'linear-gradient(135deg,#BE123C,#4C0519)',
+  'linear-gradient(135deg,#047857,#064E3B)',
+  'linear-gradient(135deg,#7C3AED,#2E1065)',
+  'linear-gradient(135deg,#B45309,#451A03)',
+  'linear-gradient(135deg,#0E7490,#164E63)'
+];
+const TINTS = [
+  'rgba(229,190,83,0.28)', 'rgba(59,130,246,0.28)', 'rgba(244,63,94,0.26)',
+  'rgba(16,185,129,0.25)', 'rgba(139,92,246,0.28)', 'rgba(245,158,11,0.26)', 'rgba(6,182,212,0.26)'
+];
+const GENRE_STYLES = {
+  'Música Cristiana': 'linear-gradient(135deg,#8A6619,#3B2A09)',
+  'Bachata': 'linear-gradient(135deg,#9F1239,#4C0519)',
+  'Salsa': 'linear-gradient(135deg,#C2410C,#431407)',
+  'Merengue': 'linear-gradient(135deg,#B45309,#451A03)',
+  'Dembow': 'linear-gradient(135deg,#6D28D9,#2E1065)',
+  'Reggaetón': 'linear-gradient(135deg,#1D4ED8,#172554)',
+  'Cumbia': 'linear-gradient(135deg,#047857,#064E3B)',
+  'Vallenato': 'linear-gradient(135deg,#0F766E,#134E4A)',
+  'Bolero & Balada': 'linear-gradient(135deg,#831843,#500724)',
+  'Regional & Corridos': 'linear-gradient(135deg,#9A3412,#431407)',
+  'Pop': 'linear-gradient(135deg,#4338CA,#1E1B4B)',
+  'Electrónica': 'linear-gradient(135deg,#0E7490,#083344)',
+  'Otros': 'linear-gradient(135deg,#334155,#0F172A)'
+};
+
+function hashStr(s) {
+  let h = 0;
+  for (let i = 0; i < (s || '').length; i++) h = ((h << 5) - h + s.charCodeAt(i)) | 0;
+  return Math.abs(h);
+}
+function trackGrad(t) { return GRADIENTS[hashStr((t && t.id) || (t && t.title) || 'L') % GRADIENTS.length]; }
+function trackTint(t) { return TINTS[hashStr((t && t.id) || (t && t.title) || 'L') % TINTS.length]; }
+function fmtTime(sec) {
+  sec = Math.max(0, Math.floor(Number(sec) || 0));
+  const m = Math.floor(sec / 60), s = sec % 60;
+  return m + ':' + (s < 10 ? '0' : '') + s;
+}
+function normalizeGenre(g) {
+  if (!g) return 'Otros';
+  if (g === 'Cristiana & Gospel') return 'Música Cristiana';
+  if (g === 'Balada & Romántica') return 'Bolero & Balada';
+  return g;
+}
+function esc(s) {
+  return String(s || '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+let toastTimer = null;
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+}
+function saveFavs() {
+  localStorage.setItem('livan_web_favs', JSON.stringify(Array.from(favIds)));
+}
+function toggleFav(id) {
+  if (!id) return;
+  if (favIds.has(id)) { favIds.delete(id); toast('Quitada de tus favoritas'); }
+  else { favIds.add(id); toast('♥ Guardada en tus favoritas'); }
+  saveFavs();
+  renderLibrary();
+  if (activeGenre) renderGenreDetail(activeGenre);
+  syncNowPlayingUi();
+}
+function coverUrlFor(t) {
+  if (!t) return '';
+  if (t.isYt && t.thumbnail) return t.thumbnail;
+  if (t.artUrl) return t.artUrl;
+  return '/api/cover/' + encodeURIComponent(t.id);
+}
+function streamUrlFor(t) {
+  if (!t) return '';
+  if (t.isYt) return '/api/yt/stream?id=' + encodeURIComponent(t.videoId);
+  return '/api/stream/' + encodeURIComponent(t.id);
+}
+function downloadUrlFor(t) {
+  if (!t) return '';
+  if (t.isYt) {
+    const nm = (t.title || 'cancion') + (t.artist ? ' - ' + t.artist : '');
+    return '/api/yt/download?id=' + encodeURIComponent(t.videoId) + '&name=' + encodeURIComponent(nm);
+  }
+  return '/api/download/' + encodeURIComponent(t.id);
+}
+
+/* ==================== SHUFFLE DECK (NO REPEATS) ==================== */
+function buildShuffleDeck(len, keepFirstIdx) {
+  shuffleDeck = [];
+  for (let i = 0; i < len; i++) {
+    if (i !== keepFirstIdx) shuffleDeck.push(i);
+  }
+  for (let i = shuffleDeck.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    const tmp = shuffleDeck[i]; shuffleDeck[i] = shuffleDeck[j]; shuffleDeck[j] = tmp;
+  }
+  if (keepFirstIdx >= 0 && keepFirstIdx < len) {
+    shuffleDeck.unshift(keepFirstIdx);
+  }
+  shufflePos = 0;
+}
+
+function playQueue(list, startIdx, forceShuffle = false) {
+  if (!list || !list.length) { toast('No hay canciones para reproducir'); return; }
+  queue = list.slice();
+  if (forceShuffle) shuffleOn = true;
+  if (shuffleOn) {
+    const pick = (startIdx >= 0 && startIdx < queue.length) ? startIdx : Math.floor(Math.random() * queue.length);
+    buildShuffleDeck(queue.length, pick);
+    currentIdx = shuffleDeck[0];
+  } else {
+    currentIdx = Math.max(0, Math.min(startIdx, queue.length - 1));
+  }
+  loadAndPlay(queue[currentIdx]);
+}
+
+function loadAndPlay(track) {
+  if (!track) return;
+  currentTrack = track;
+  document.documentElement.style.setProperty('--dyn', trackTint(track));
+  document.getElementById('mini-player').classList.add('show');
+  audio.src = streamUrlFor(track);
+  audio.play().catch(() => {});
+  syncNowPlayingUi();
+  highlightPlayingRows();
+  updateMediaSession(track);
+}
+
+function playNext(autoEnded = false) {
+  if (!queue.length) return;
+  if (autoEnded && repeatMode === 2) {
+    audio.currentTime = 0;
+    audio.play().catch(() => {});
+    return;
+  }
+  if (shuffleOn && queue.length > 1) {
+    if (!shuffleDeck.length || shuffleDeck.length !== queue.length) {
+      buildShuffleDeck(queue.length, currentIdx);
+    }
+    shufflePos++;
+    if (shufflePos >= shuffleDeck.length) {
+      if (autoEnded && repeatMode === 0) {
+        buildShuffleDeck(queue.length, -1);
+      } else {
+        buildShuffleDeck(queue.length, -1);
+      }
+      if (shuffleDeck[0] === currentIdx && shuffleDeck.length > 1) {
+        const tmp = shuffleDeck[0]; shuffleDeck[0] = shuffleDeck[1]; shuffleDeck[1] = tmp;
+      }
+      shufflePos = 0;
+    }
+    currentIdx = shuffleDeck[shufflePos];
+    loadAndPlay(queue[currentIdx]);
+    return;
+  }
+  let nextIdx = currentIdx + 1;
+  if (nextIdx >= queue.length) {
+    if (repeatMode === 1 || !autoEnded) nextIdx = 0;
+    else return;
+  }
+  currentIdx = nextIdx;
+  loadAndPlay(queue[currentIdx]);
+}
+
+function playPrev() {
+  if (!queue.length) return;
+  if (audio.currentTime > 3.5) { audio.currentTime = 0; return; }
+  if (shuffleOn && shuffleDeck.length === queue.length) {
+    shufflePos = shufflePos > 0 ? shufflePos - 1 : shuffleDeck.length - 1;
+    currentIdx = shuffleDeck[shufflePos];
+    loadAndPlay(queue[currentIdx]);
+    return;
+  }
+  currentIdx = currentIdx > 0 ? currentIdx - 1 : queue.length - 1;
+  loadAndPlay(queue[currentIdx]);
+}
+
+function updateMediaSession(t) {
+  if (!('mediaSession' in navigator) || !t) return;
+  try {
+    const art = coverUrlFor(t);
+    navigator.mediaSession.metadata = new MediaMetadata({
+      title: t.title || 'LIVAN PREMIUM',
+      artist: t.artist || 'Desconocido',
+      album: t.genre || 'LIVAN PREMIUM Web',
+      artwork: art ? [{ src: art, sizes: '300x300', type: 'image/jpeg' }] : []
+    });
+    navigator.mediaSession.setActionHandler('play', () => audio.play());
+    navigator.mediaSession.setActionHandler('pause', () => audio.pause());
+    navigator.mediaSession.setActionHandler('previoustrack', playPrev);
+    navigator.mediaSession.setActionHandler('nexttrack', () => playNext(false));
+    navigator.mediaSession.setActionHandler('seekto', (d) => { if (d.seekTime != null) audio.currentTime = d.seekTime; });
+  } catch {}
+}
+
+function setArtBox(el, track) {
+  const letter = ((track && track.title) || 'L')[0].toUpperCase();
+  el.style.background = trackGrad(track);
+  el.innerHTML = '<span>' + esc(letter) + '</span>';
+  const url = coverUrlFor(track);
+  if (url) {
+    const img = document.createElement('img');
+    img.src = url;
+    img.alt = '';
+    img.onerror = () => img.remove();
+    el.appendChild(img);
+  }
+}
+
+function syncPlayIcons() {
+  const paused = audio.paused;
+  const ico = paused
+    ? '<polygon points="6,4 20,12 6,20"/>'
+    : '<rect x="6" y="4" width="4.2" height="16" rx="1"/><rect x="13.8" y="4" width="4.2" height="16" rx="1"/>';
+  document.getElementById('m-play-ico').innerHTML = ico;
+  document.getElementById('np-play-ico').innerHTML = ico;
+  if ('mediaSession' in navigator) {
+    try { navigator.mediaSession.playbackState = paused ? 'paused' : 'playing'; } catch {}
+  }
+}
+
+function syncNowPlayingUi() {
+  const t = currentTrack;
+  if (!t) return;
+  document.getElementById('mini-title').textContent = t.title || 'Sin título';
+  document.getElementById('mini-artist').textContent = t.artist || 'Desconocido';
+  document.getElementById('np-title').textContent = t.title || 'Sin título';
+  document.getElementById('np-artist').textContent = t.artist || 'Desconocido';
+  document.getElementById('np-badge').textContent = t.isYt ? 'YOUTUBE EN VIVO' : ((t.genre && t.genre !== 'Otros') ? t.genre : (t.quality || 'LIVAN HI-FI'));
+  setArtBox(document.getElementById('mini-art'), t);
+  setArtBox(document.getElementById('np-art'), t);
+
+  const favBtn = document.getElementById('np-fav-btn');
+  const liked = !t.isYt && favIds.has(t.id);
+  favBtn.style.color = liked ? '#F43F5E' : '';
+  const p = favBtn.querySelector('path');
+  if (p) p.setAttribute('fill', liked ? 'currentColor' : 'none');
+
+  document.getElementById('np-shuf').classList.toggle('on', shuffleOn);
+  const repBtn = document.getElementById('np-rep');
+  repBtn.classList.toggle('on', repeatMode > 0);
+  repBtn.title = repeatMode === 2 ? 'Repetir 1' : repeatMode === 1 ? 'Repetir todo' : 'Repetir apagado';
+
+  const posNum = shuffleOn ? (shufflePos + 1) : (currentIdx + 1);
+  document.getElementById('np-queue-info').textContent = (shuffleOn ? '🔀 ' : 'Cola: ') + posNum + ' / ' + queue.length;
+  syncPlayIcons();
+}
+
+function highlightPlayingRows() {
+  const curId = currentTrack ? currentTrack.id : '';
+  document.querySelectorAll('.track-row[data-tid]').forEach((el) => {
+    el.classList.toggle('playing', el.dataset.tid === curId);
+  });
+}
+
+/* ==================== RENDER LIBRARY ==================== */
+function getFilteredLibrary() {
+  const q = (document.getElementById('lib-search').value || '').trim().toLowerCase();
+  let list = allTracks.slice();
+  if (libFilter === 'favs') list = list.filter((t) => favIds.has(t.id));
+  else if (libFilter === 'downloaded') list = list.filter((t) => t.downloaded).sort((a, b) => (b.dateAdded || 0) - (a.dateAdded || 0));
+  else if (libFilter === 'az') list.sort((a, b) => (a.title || '').localeCompare(b.title || ''));
+  else if (libFilter === 'artist') list.sort((a, b) => (a.artist || '').localeCompare(b.artist || ''));
+
+  if (q) {
+    list = list.filter((t) =>
+      (t.title || '').toLowerCase().includes(q) ||
+      (t.artist || '').toLowerCase().includes(q) ||
+      (t.album || '').toLowerCase().includes(q) ||
+      normalizeGenre(t.genre).toLowerCase().includes(q)
+    );
+  }
+  return list;
+}
+
+function renderTrackList(containerId, items, fullQueue) {
+  const wrap = document.getElementById(containerId);
+  wrap.innerHTML = '';
+  if (!items.length) {
+    wrap.innerHTML = '<div class="empty-box">No se encontraron canciones aquí.</div>';
+    return;
+  }
+  const frag = document.createDocumentFragment();
+  const qList = fullQueue && fullQueue.length ? fullQueue : items;
+  items.forEach((t, idx) => {
+    const row = document.createElement('div');
+    const isPlaying = currentTrack && currentTrack.id === t.id;
+    row.className = 'track-row' + (isPlaying ? ' playing' : '');
+    row.dataset.tid = t.id || '';
+    const letter = ((t.title || 'L')[0] || 'L').toUpperCase();
+    const g = normalizeGenre(t.genre);
+    const liked = favIds.has(t.id);
+    const cov = coverUrlFor(t);
+
+    row.innerHTML =
+      '<div class="tr-art" style="background:' + trackGrad(t) + '">' +
+        '<span>' + esc(letter) + '</span>' +
+        '<img loading="lazy" src="' + cov + '" alt="" onload="this.classList.add(\'loaded\')" onerror="this.remove()" />' +
+        '<div class="eq-wave"><span></span><span></span><span></span></div>' +
+      '</div>' +
+      '<div class="tr-info">' +
+        '<div class="tr-title">' + esc(t.title) + '</div>' +
+        '<div class="tr-sub">' +
+          (g && g !== 'Otros' ? '<span class="tag gold">' + esc(g) + '</span>' : '') +
+          '<span class="tag">' + esc(t.quality || 'HQ') + '</span>' +
+          '<span class="tr-artist">' + esc(t.artist || 'Desconocido') + (t.duration ? ' · ' + fmtTime(t.duration) : '') + '</span>' +
+        '</div>' +
+      '</div>' +
+      '<div class="tr-actions">' +
+        '<button class="act-btn ' + (liked ? 'liked' : '') + '" data-fav title="Favorito">' +
+          '<svg width="17" height="17" viewBox="0 0 24 24" fill="' + (liked ? 'currentColor' : 'none') + '" stroke="currentColor" stroke-width="2"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21.3l7.8-7.8 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg>' +
+        '</button>' +
+        '<a class="act-btn dl" href="' + downloadUrlFor(t) + '" download title="Descargar a mi celular">' +
+          '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M12 3v12"/><path d="M7 11l5 5 5-5"/><path d="M4 20h16"/></svg>' +
+        '</a>' +
+      '</div>';
+
+    const playThis = () => {
+      const realIdx = qList.findIndex((x) => x.id === t.id);
+      playQueue(qList, realIdx >= 0 ? realIdx : idx, false);
+    };
+    row.querySelector('.tr-art').onclick = playThis;
+    row.querySelector('.tr-info').onclick = playThis;
+    row.querySelector('[data-fav]').onclick = (e) => { e.stopPropagation(); toggleFav(t.id); };
+    row.querySelector('.dl').onclick = () => toast('⬇ Descargando "' + t.title + '" a tu celular...');
+    frag.appendChild(row);
+  });
+  wrap.appendChild(frag);
+}
+
+function renderLibrary() {
+  const list = getFilteredLibrary();
+  const q = (document.getElementById('lib-search').value || '').trim();
+  document.getElementById('lib-clear').style.display = q ? 'inline-flex' : 'none';
+  document.getElementById('lib-count').innerHTML = q
+    ? ('<strong>' + list.length + '</strong> resultados de ' + allTracks.length)
+    : ('<strong>' + list.length + '</strong> canciones disponibles');
+  document.getElementById('lib-mode-lbl').textContent = list.length > libLimit ? ('Mostrando ' + libLimit) : 'Todas visibles';
+
+  renderTrackList('lib-list', list.slice(0, libLimit), list);
+  document.getElementById('lib-more-wrap').style.display = list.length > libLimit ? 'block' : 'none';
+}
+
+/* ==================== GENRES ==================== */
+function renderGenres() {
+  const map = {};
+  allTracks.forEach((t) => {
+    const g = normalizeGenre(t.genre);
+    if (!map[g]) map[g] = [];
+    map[g].push(t);
+  });
+  const entries = Object.entries(map).sort((a, b) => {
+    if (a[0] === 'Música Cristiana') return -1;
+    if (b[0] === 'Música Cristiana') return 1;
+    if (a[0] === 'Otros') return 1;
+    if (b[0] === 'Otros') return -1;
+    return b[1].length - a[1].length;
+  });
+
+  document.getElementById('genres-total-lbl').textContent = entries.length + ' géneros';
+  const grid = document.getElementById('genres-grid');
+  grid.innerHTML = '';
+
+  // Visitor favorites shortcut card if any
+  const favTracks = allTracks.filter((t) => favIds.has(t.id));
+  if (favTracks.length) {
+    const fc = document.createElement('div');
+    fc.className = 'genre-card wide';
+    fc.style.background = 'linear-gradient(135deg,#9F1239,#2E1065)';
+    fc.innerHTML = '<h3>♥ Mis Favoritas en este celular</h3><p>' + favTracks.length + ' canciones guardadas</p>' +
+      '<img class="genre-deco" src="' + coverUrlFor(favTracks[0]) + '" onerror="this.remove()" />';
+    fc.onclick = () => openGenreDetail('♥ Mis Favoritas', favTracks);
+    grid.appendChild(fc);
+  }
+
+  entries.forEach(([gName, tracks]) => {
+    const card = document.createElement('div');
+    card.className = 'genre-card' + (gName === 'Música Cristiana' ? ' wide' : '');
+    card.style.background = GENRE_STYLES[gName] || GENRE_STYLES['Otros'];
+    const label = gName === 'Música Cristiana' ? '✝ Música Cristiana' : gName;
+    card.innerHTML =
+      '<h3>' + esc(label) + '</h3>' +
+      '<p>' + tracks.length + (tracks.length === 1 ? ' canción' : ' canciones') + '</p>' +
+      (tracks[0] ? '<img class="genre-deco" loading="lazy" src="' + coverUrlFor(tracks[0]) + '" onerror="this.remove()" />' : '');
+    card.onclick = () => openGenreDetail(gName, tracks);
+    grid.appendChild(card);
+  });
+}
+
+function openGenreDetail(name, customList) {
+  activeGenre = { name, list: customList };
+  renderGenreDetail(activeGenre);
+  document.getElementById('genres-overview').style.display = 'none';
+  document.getElementById('genre-detail').style.display = 'block';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function renderGenreDetail(obj) {
+  const tracks = obj.list || allTracks.filter((t) => normalizeGenre(t.genre) === obj.name);
+  document.getElementById('gd-name').textContent = obj.name === 'Música Cristiana' ? '✝ Música Cristiana' : obj.name;
+  document.getElementById('gd-sub').textContent = tracks.length + ' canciones listas para escuchar o descargar';
+  document.getElementById('btn-gd-play').onclick = () => playQueue(tracks, 0, false);
+  document.getElementById('btn-gd-shuffle').onclick = () => {
+    playQueue(tracks, Math.floor(Math.random() * tracks.length), true);
+    toast('🔀 Mezclando ' + tracks.length + ' canciones sin repetir');
+  };
+  renderTrackList('gd-list', tracks, tracks);
+}
+
+/* ==================== YOUTUBE SEARCH / STREAM / DOWNLOAD ==================== */
+let ytTracks = [];
+async function searchYoutube(qOverride) {
+  const inp = document.getElementById('yt-input');
+  const q = (qOverride !== undefined ? qOverride : inp.value).trim();
+  if (!q) { toast('Escribe una canción o pega un link de YouTube'); return; }
+  inp.value = q;
+  const wrap = document.getElementById('yt-results');
+  document.getElementById('yt-status').textContent = 'Buscando "' + q + '" en YouTube...';
+  wrap.innerHTML = '<div class="empty-box"><div class="spin"></div>Buscando en YouTube...</div>';
+
+  try {
+    const res = await fetch('/api/yt/search?q=' + encodeURIComponent(q));
+    const data = await res.json();
+    if (!data.ok || !Array.isArray(data.results) || !data.results.length) {
+      document.getElementById('yt-status').textContent = 'Sin resultados';
+      wrap.innerHTML = '<div class="empty-box">No se encontraron resultados para "' + esc(q) + '". Intenta otro nombre.</div>';
+      return;
+    }
+    ytTracks = data.results.map((r) => ({
+      id: 'yt_' + r.videoId,
+      videoId: r.videoId,
+      title: r.title || 'Sin título',
+      artist: r.artist || 'YouTube',
+      duration: r.duration || 0,
+      genre: r.genre || 'Otros',
+      thumbnail: r.thumbnail || ('https://i.ytimg.com/vi/' + r.videoId + '/mqdefault.jpg'),
+      isYt: true
+    }));
+    document.getElementById('yt-status').textContent = ytTracks.length + ' canciones encontradas — escucha o baja M4A directo';
+    renderYtResults();
+  } catch (e) {
+    document.getElementById('yt-status').textContent = 'Error de conexión';
+    wrap.innerHTML = '<div class="empty-box">No se pudo buscar en YouTube. Verifica que el celular anfitrión tenga internet.</div>';
+  }
+}
+
+function renderYtResults() {
+  const wrap = document.getElementById('yt-results');
+  wrap.innerHTML = '';
+  const frag = document.createDocumentFragment();
+  ytTracks.forEach((t, idx) => {
+    const card = document.createElement('div');
+    card.className = 'yt-card';
+    card.innerHTML =
+      '<div class="yt-top">' +
+        '<div class="yt-thumb"><img loading="lazy" src="' + esc(t.thumbnail) + '" alt="" />' +
+        (t.duration ? '<span class="yt-dur">' + fmtTime(t.duration) + '</span>' : '') + '</div>' +
+        '<div class="tr-info">' +
+          '<div class="tr-title">' + esc(t.title) + '</div>' +
+          '<div class="tr-sub"><span class="tag yt">YT M4A</span>' +
+          (t.genre && t.genre !== 'Otros' ? '<span class="tag gold">' + esc(t.genre) + '</span>' : '') +
+          '<span class="tr-artist">' + esc(t.artist) + '</span></div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="yt-btns">' +
+        '<button class="yt-btn play" data-yt-play>▶ Escuchar</button>' +
+        '<button class="yt-btn dl" data-yt-dl>⬇ Bajar a mi cel</button>' +
+        '<button class="yt-btn save" data-yt-host title="Guardar también en el celular anfitrión">+ Anfitrión</button>' +
+      '</div>';
+
+    const playYt = () => {
+      toast('▶ Cargando audio de YouTube...');
+      playQueue(ytTracks, idx, false);
+    };
+    card.querySelector('.yt-top').onclick = playYt;
+    card.querySelector('[data-yt-play]').onclick = playYt;
+
+    const dlBtn = card.querySelector('[data-yt-dl]');
+    dlBtn.onclick = () => {
+      dlBtn.disabled = true;
+      dlBtn.textContent = '⏳ Extrayendo...';
+      toast('⬇ Preparando M4A para descargar a tu celular...');
+      const a = document.createElement('a');
+      a.href = downloadUrlFor(t);
+      a.download = (t.title || 'cancion') + '.m4a';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => { dlBtn.disabled = false; dlBtn.textContent = '⬇ Bajar a mi cel'; }, 6500);
+    };
+
+    const hostBtn = card.querySelector('[data-yt-host]');
+    hostBtn.onclick = async () => {
+      hostBtn.disabled = true;
+      hostBtn.textContent = '⏳...';
+      try {
+        const nm = (t.title || 'cancion') + ' - ' + (t.artist || '');
+        const r = await fetch('/api/yt/save_host?id=' + encodeURIComponent(t.videoId) + '&name=' + encodeURIComponent(nm), { method: 'POST' });
+        const d = await r.json();
+        if (d.ok) {
+          hostBtn.textContent = '✓ Guardada';
+          toast('✓ Guardada en la biblioteca del anfitrión');
+          setTimeout(loadLibrary, 1200);
+        } else {
+          hostBtn.disabled = false; hostBtn.textContent = '+ Anfitrión';
+          toast('Error: ' + (d.error || 'No se pudo guardar'));
+        }
+      } catch {
+        hostBtn.disabled = false; hostBtn.textContent = '+ Anfitrión';
+        toast('Error al guardar en anfitrión');
+      }
+    };
+
+    frag.appendChild(card);
+  });
+  wrap.appendChild(frag);
+}
+
+/* ==================== UPLOAD TO HOST ==================== */
+async function uploadFiles(files) {
+  const listEl = document.getElementById('upload-list');
+  for (const f of Array.from(files)) {
+    const item = document.createElement('div');
+    item.className = 'up-item';
+    item.innerHTML = '<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + esc(f.name) + '</span><strong style="color:var(--gold-hi);flex-shrink:0;">Subiendo...</strong>';
+    listEl.prepend(item);
+    try {
+      const r = await fetch('/api/upload', {
+        method: 'POST',
+        headers: { 'X-Filename': encodeURIComponent(f.name) },
+        body: f
+      });
+      const d = await r.json();
+      if (d.ok) {
+        item.querySelector('strong').textContent = '✓ Enviada';
+        item.querySelector('strong').style.color = '#86EFAC';
+      } else {
+        item.querySelector('strong').textContent = '✕ Error';
+        item.querySelector('strong').style.color = '#FCA5A5';
+      }
+    } catch {
+      item.querySelector('strong').textContent = '✕ Falló';
+      item.querySelector('strong').style.color = '#FCA5A5';
+    }
+  }
+  toast('✓ Subida completada');
+  setTimeout(loadLibrary, 1000);
+}
+
+/* ==================== LOAD DATA ==================== */
+async function loadLibrary() {
+  try {
+    const [hRes, tRes] = await Promise.all([fetch('/api/health'), fetch('/api/tracks')]);
+    const health = await hRes.json();
+    const data = await tRes.json();
+    allTracks = Array.isArray(data.tracks) ? data.tracks : [];
+    document.getElementById('srv-meta').textContent = 'En línea · ' + allTracks.length + ' canciones · ' + (health.ip || location.hostname);
+    document.getElementById('hero-title').textContent = allTracks.length + ' Canciones Listas';
+    const urlText = 'http://' + (health.ip || location.hostname) + ':' + (health.port || location.port || 8090);
+    document.getElementById('share-url-txt').textContent = urlText;
+    renderLibrary();
+    renderGenres();
+  } catch (e) {
+    document.getElementById('srv-meta').textContent = 'Sin conexión con el servidor';
+    document.getElementById('lib-list').innerHTML = '<div class="empty-box">No se pudo conectar. Asegúrate de que el servidor Wi-Fi en LIVAN PREMIUM siga encendido.</div>';
+  }
+}
+
+/* ==================== NAVIGATION & EVENTS ==================== */
+function switchTab(tab) {
+  document.querySelectorAll('.view').forEach((v) => v.classList.remove('active'));
+  document.getElementById('view-' + tab).classList.add('active');
+  document.querySelectorAll('.ntab').forEach((b) => b.classList.toggle('active', b.dataset.tab === tab));
+  if (tab === 'genres') {
+    document.getElementById('genres-overview').style.display = 'block';
+    document.getElementById('genre-detail').style.display = 'none';
+    activeGenre = null;
+  }
+  window.scrollTo({ top: 0 });
+}
+
+document.querySelectorAll('.ntab').forEach((b) => b.onclick = () => switchTab(b.dataset.tab));
+document.getElementById('btn-go-yt').onclick = () => switchTab('youtube');
+document.getElementById('btn-top-refresh').onclick = () => { toast('Actualizando biblioteca...'); loadLibrary(); };
+document.getElementById('btn-top-shuffle').onclick = () => {
+  if (!allTracks.length) return;
+  playQueue(allTracks, Math.floor(Math.random() * allTracks.length), true);
+  toast('🔀 Aleatorio VIP con tus ' + allTracks.length + ' canciones');
+};
+document.getElementById('btn-play-all').onclick = () => {
+  const list = getFilteredLibrary();
+  playQueue(list, 0, false);
+};
+document.getElementById('btn-shuffle-all').onclick = () => {
+  const list = getFilteredLibrary();
+  if (!list.length) return;
+  playQueue(list, Math.floor(Math.random() * list.length), true);
+  toast('🔀 Mezclando ' + list.length + ' canciones sin repetir');
+};
+
+document.getElementById('lib-search').oninput = () => { libLimit = 80; renderLibrary(); };
+document.getElementById('lib-clear').onclick = () => { document.getElementById('lib-search').value = ''; libLimit = 80; renderLibrary(); };
+document.querySelectorAll('#lib-chips .chip').forEach((c) => {
+  c.onclick = () => {
+    document.querySelectorAll('#lib-chips .chip').forEach((x) => x.classList.remove('active'));
+    c.classList.add('active');
+    libFilter = c.dataset.filter;
+    libLimit = 80;
+    renderLibrary();
+  };
+});
+document.getElementById('btn-lib-more').onclick = () => { libLimit += 100; renderLibrary(); };
+
+// YouTube events
+document.getElementById('btn-yt-go').onclick = () => searchYoutube();
+document.getElementById('yt-input').onkeydown = (e) => { if (e.key === 'Enter') searchYoutube(); };
+document.querySelectorAll('#yt-chips .chip').forEach((c) => c.onclick = () => searchYoutube(c.dataset.q));
+
+// Genre back
+document.getElementById('btn-genre-back').onclick = () => {
+  document.getElementById('genre-detail').style.display = 'none';
+  document.getElementById('genres-overview').style.display = 'block';
+  activeGenre = null;
+};
+
+// Upload & Copy
+const dz = document.getElementById('dropzone');
+const fi = document.getElementById('file-input');
+dz.onclick = () => fi.click();
+fi.onchange = () => { if (fi.files.length) uploadFiles(fi.files); fi.value = ''; };
+dz.ondragover = (e) => { e.preventDefault(); dz.classList.add('over'); };
+dz.ondragleave = () => dz.classList.remove('over');
+dz.ondrop = (e) => { e.preventDefault(); dz.classList.remove('over'); if (e.dataTransfer.files.length) uploadFiles(e.dataTransfer.files); };
+document.getElementById('btn-copy-url').onclick = () => {
+  const txt = document.getElementById('share-url-txt').textContent;
+  if (navigator.clipboard) navigator.clipboard.writeText(txt).then(() => toast('✓ Enlace copiado'));
+  else toast(txt);
+};
+
+// Player controls
+const togglePlay = () => {
+  if (!currentTrack) return;
+  if (audio.paused) audio.play().catch(() => {});
+  else audio.pause();
+};
+document.getElementById('m-play').onclick = togglePlay;
+document.getElementById('np-play').onclick = togglePlay;
+document.getElementById('m-prev').onclick = playPrev;
+document.getElementById('np-prev').onclick = playPrev;
+document.getElementById('m-next').onclick = () => playNext(false);
+document.getElementById('np-next').onclick = () => playNext(false);
+document.getElementById('mini-open').onclick = () => document.getElementById('np-sheet').classList.add('open');
+document.getElementById('mini-art').onclick = () => document.getElementById('np-sheet').classList.add('open');
+document.getElementById('np-close').onclick = () => document.getElementById('np-sheet').classList.remove('open');
+document.getElementById('np-fav-btn').onclick = () => { if (currentTrack && !currentTrack.isYt) toggleFav(currentTrack.id); };
+document.getElementById('np-shuf').onclick = () => {
+  shuffleOn = !shuffleOn;
+  if (shuffleOn && queue.length) buildShuffleDeck(queue.length, currentIdx);
+  toast(shuffleOn ? '🔀 Aleatorio sin repetir: ON' : 'Orden normal');
+  syncNowPlayingUi();
+};
+document.getElementById('np-rep').onclick = () => {
+  repeatMode = (repeatMode + 1) % 3;
+  toast(repeatMode === 2 ? '🔂 Repetir esta canción' : repeatMode === 1 ? '🔁 Repetir toda la cola' : 'Repetir: OFF');
+  syncNowPlayingUi();
+};
+document.getElementById('np-dl-btn').onclick = () => {
+  if (!currentTrack) return;
+  toast('⬇ Descargando "' + currentTrack.title + '" a tu celular...');
+  const a = document.createElement('a');
+  a.href = downloadUrlFor(currentTrack);
+  a.download = (currentTrack.title || 'cancion') + (currentTrack.isYt ? '.m4a' : '');
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+};
+
+const seekEl = document.getElementById('np-seek');
+seekEl.oninput = () => { seeking = true; };
+seekEl.onchange = () => {
+  if (audio.duration && isFinite(audio.duration)) {
+    audio.currentTime = (seekEl.value / 1000) * audio.duration;
+  }
+  seeking = false;
+};
+
+audio.addEventListener('play', syncPlayIcons);
+audio.addEventListener('pause', syncPlayIcons);
+audio.addEventListener('ended', () => playNext(true));
+audio.addEventListener('timeupdate', () => {
+  const dur = (audio.duration && isFinite(audio.duration)) ? audio.duration : (currentTrack ? currentTrack.duration : 0);
+  const cur = audio.currentTime || 0;
+  document.getElementById('np-cur').textContent = fmtTime(cur);
+  document.getElementById('np-dur').textContent = fmtTime(dur);
+  if (dur > 0) {
+    const pct = Math.min(100, (cur / dur) * 100);
+    document.getElementById('mini-fill').style.width = pct + '%';
+    if (!seeking) seekEl.value = Math.round((cur / dur) * 1000);
+  }
+});
+audio.addEventListener('error', () => {
+  if (currentTrack) toast('No se pudo reproducir esta pista');
+});
+
+loadLibrary();
+</script>
+</body>
+</html>

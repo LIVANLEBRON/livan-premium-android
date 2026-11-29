@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">LIVAN PREMIUM</string>
+    <string name="tile_label">LIVAN Play</string>
+    <string name="sc_shuffle_short">Aleatorio VIP</string>
+    <string name="sc_shuffle_long">Reproducir música en aleatorio</string>
+    <string name="sc_favs_short">Favoritas</string>
+    <string name="sc_favs_long">Abrir mis canciones favoritas</string>
+    <string name="sc_youtube_short">YouTube</string>
+    <string name="sc_youtube_long">Buscar y bajar de YouTube</string>
+    <string name="sc_downloads_short">Descargas</string>
+    <string name="sc_downloads_long">Abrir descargas nuevas</string>
+</resources>

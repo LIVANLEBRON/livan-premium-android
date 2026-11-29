@@ -1,0 +1,21 @@
+# Build artifacts & compiled outputs
+build/
+dist/
+*.apk
+*.idsig
+*.class
+*.dex
+
+# Local Android SDK jar & signing keystores (never commit private keys)
+sdk/
+*.keystore
+*.jks
+
+# Temporary & OS files
+.check_*.js
+*.log
+.DS_Store
+Thumbs.db
+__pycache__/
+*.pyc
+node_modules/
