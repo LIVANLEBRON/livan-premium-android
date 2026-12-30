@@ -3,6 +3,9 @@ package com.aurawave.music;
 import android.Manifest;
 import android.annotation.SuppressLint;
 import android.app.Activity;
+import android.app.Notification;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.content.ClipData;
 import android.content.ClipboardManager;
@@ -65,10 +68,20 @@ import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 public class MainActivity extends Activity {
     private static final int REQ_PERMS = 404;
     private static final int REQ_DELETE_TRACK = 505;
+    private static final int CURRENT_APK_VERSION_CODE = 13;
+    private static final String CURRENT_APK_VERSION_NAME = "7.0.0";
+    private static final int BUNDLED_OTA_VERSION = 1;
+    private static final String GITHUB_REPO = "LIVANLEBRON/livan-premium-android";
+    private static final String OTA_MANIFEST_URL =
+            "https://raw.githubusercontent.com/LIVANLEBRON/livan-premium-android/main/ota_manifest.json";
+    private static final String UPDATE_CHANNEL_ID = "livan_github_updates";
+    private static final int UPDATE_NOTIF_ID = 7701;
+
     private static final Set<String> SUPPORTED_EXTS = new HashSet<>(Arrays.asList(
             ".mp3", ".m4a", ".aac", ".flac", ".wav", ".ogg", ".opus", ".wma", ".aiff", ".alac", ".mid", ".midi", ".mka"
     ));
@@ -81,10 +94,20 @@ public class MainActivity extends Activity {
     private final Set<String> artInFlight = Collections.synchronizedSet(new HashSet<>());
     private final ExecutorService artPool = Executors.newFixedThreadPool(4);
     private File coversDir;
+    private File otaDir;
     private volatile JSONArray lastScannedTracks = new JSONArray();
     private volatile String pendingDeleteTrackId = null;
     private volatile boolean pageLoaded = false;
     private volatile String pendingShortcutAction = null;
+
+    // GitHub OTA state
+    private volatile JSONObject latestRemoteManifest = null;
+    private final AtomicBoolean updateInProgress = new AtomicBoolean(false);
+
+    // YouTube Playlist Downloader state
+    private final AtomicBoolean playlistRunning = new AtomicBoolean(false);
+    private final AtomicBoolean playlistCancelRequested = new AtomicBoolean(false);
+    private volatile JSONObject lastPlaylistState = new JSONObject();
 
     @SuppressLint("SetJavaScriptEnabled")
     @Override
@@ -94,6 +117,9 @@ public class MainActivity extends Activity {
         prefs = getSharedPreferences("aurawave_prefs", MODE_PRIVATE);
         coversDir = new File(getFilesDir(), "covers");
         if (!coversDir.exists()) coversDir.mkdirs();
+        otaDir = new File(getFilesDir(), "ota");
+        if (!otaDir.exists()) otaDir.mkdirs();
+        initOtaEnvironment();
 
         Window w = getWindow();
         w.getDecorView().setSystemUiVisibility(
@@ -139,10 +165,237 @@ public class MainActivity extends Activity {
         });
         webView.setWebChromeClient(new WebChromeClient());
         webView.addJavascriptInterface(new AuraBridge(), "AuraNative");
-        webView.loadUrl("file:///android_asset/www/index.html");
+        webView.loadUrl(resolveStartHtmlUrl());
 
         handleShortcutIntent(getIntent());
         requestNeededPermissions();
+    }
+
+    private void initOtaEnvironment() {
+        try {
+            int savedApkCode = prefs.getInt("ota_apk_code", 0);
+            int savedOtaVer = prefs.getInt("ota_installed_version", 0);
+            // If user installed a newer APK whose bundled assets are equal/newer, clear stale OTA files
+            if (savedApkCode != CURRENT_APK_VERSION_CODE || savedOtaVer < BUNDLED_OTA_VERSION) {
+                File otaIdx = new File(otaDir, "index.html");
+                File otaWeb = new File(otaDir, "web_client.html");
+                if (otaIdx.exists()) otaIdx.delete();
+                if (otaWeb.exists()) otaWeb.delete();
+                prefs.edit()
+                        .putInt("ota_apk_code", CURRENT_APK_VERSION_CODE)
+                        .putInt("ota_installed_version", BUNDLED_OTA_VERSION)
+                        .putString("ota_installed_name", CURRENT_APK_VERSION_NAME)
+                        .apply();
+            }
+            // Ensure logo.png exists in otaDir so relative <img src="logo.png"> works cleanly
+            File otaLogo = new File(otaDir, "logo.png");
+            if (!otaLogo.exists() || otaLogo.length() < 100) {
+                try (InputStream is = getAssets().open("www/logo.png");
+                     FileOutputStream fos = new FileOutputStream(otaLogo)) {
+                    byte[] buf = new byte[8192];
+                    int n;
+                    while ((n = is.read(buf)) > 0) fos.write(buf, 0, n);
+                } catch (Exception ignored) {}
+            }
+            // Apply optional YouTube OTA client config if present
+            File ytCfg = new File(otaDir, "yt_config.json");
+            if (ytCfg.exists() && ytCfg.length() > 2) {
+                byte[] b = readFileBytes(ytCfg);
+                if (b != null) {
+                    YouTubeNativeEngine.applyOtaConfig(new JSONObject(new String(b, StandardCharsets.UTF_8)));
+                }
+            }
+        } catch (Exception ignored) {}
+    }
+
+    private String resolveStartHtmlUrl() {
+        File otaIdx = new File(otaDir, "index.html");
+        int savedApkCode = prefs.getInt("ota_apk_code", 0);
+        int savedOtaVer = prefs.getInt("ota_installed_version", BUNDLED_OTA_VERSION);
+        if (otaIdx.exists() && otaIdx.length() > 5000
+                && savedApkCode == CURRENT_APK_VERSION_CODE
+                && savedOtaVer > BUNDLED_OTA_VERSION) {
+            return Uri.fromFile(otaIdx).toString();
+        }
+        return "file:///android_asset/www/index.html";
+    }
+
+    private int getEffectiveOtaVersion() {
+        int savedApkCode = prefs.getInt("ota_apk_code", 0);
+        int saved = prefs.getInt("ota_installed_version", BUNDLED_OTA_VERSION);
+        return (savedApkCode == CURRENT_APK_VERSION_CODE) ? Math.max(BUNDLED_OTA_VERSION, saved) : BUNDLED_OTA_VERSION;
+    }
+
+    private String getEffectiveVersionName() {
+        int savedApkCode = prefs.getInt("ota_apk_code", 0);
+        String name = prefs.getString("ota_installed_name", CURRENT_APK_VERSION_NAME);
+        return (savedApkCode == CURRENT_APK_VERSION_CODE && name != null && !name.isEmpty()) ? name : CURRENT_APK_VERSION_NAME;
+    }
+
+    private void postUpdateNotification(String versionName, String notes, boolean needsApk) {
+        try {
+            if (Build.VERSION.SDK_INT >= 33
+                    && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+                return;
+            }
+            NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+            if (nm == null) return;
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                NotificationChannel ch = new NotificationChannel(
+                        UPDATE_CHANNEL_ID, "Actualizaciones LIVAN PREMIUM", NotificationManager.IMPORTANCE_HIGH);
+                ch.setDescription("Avisos cuando hay una nueva versión disponible en GitHub");
+                nm.createNotificationChannel(ch);
+            }
+            Intent tap = new Intent(this, MainActivity.class);
+            tap.setAction("com.aurawave.music.OPEN_UPDATE");
+            tap.addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+            int flags = PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= 23 ? PendingIntent.FLAG_IMMUTABLE : 0);
+            PendingIntent pi = PendingIntent.getActivity(this, 7701, tap, flags);
+
+            String title = "Nueva actualización LIVAN v" + versionName;
+            String text = (notes != null && !notes.isEmpty())
+                    ? notes
+                    : (needsApk ? "Toca para instalar la nueva versión" : "Toca para actualizar al instante sin instalar APK");
+
+            Notification.Builder nb = (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O)
+                    ? new Notification.Builder(this, UPDATE_CHANNEL_ID)
+                    : new Notification.Builder(this);
+            nb.setSmallIcon(R.drawable.ic_tile_music)
+                    .setContentTitle(title)
+                    .setContentText(text)
+                    .setStyle(new Notification.BigTextStyle().bigText(text))
+                    .setAutoCancel(true)
+                    .setContentIntent(pi);
+            nm.notify(UPDATE_NOTIF_ID, nb.build());
+        } catch (Exception ignored) {}
+    }
+
+    private void emitPlaylistState(boolean running, boolean stopping, String playlistTitle,
+                                   int total, int currentIdx, String currentTrack, int trackPct,
+                                   int downloaded, int skipped, int failed, String message) {
+        try {
+            JSONObject st = new JSONObject();
+            st.put("running", running);
+            st.put("stopping", stopping);
+            st.put("playlistTitle", playlistTitle != null ? playlistTitle : "Playlist de YouTube");
+            st.put("total", total);
+            st.put("currentIndex", currentIdx);
+            st.put("currentTrack", currentTrack != null ? currentTrack : "");
+            st.put("trackPct", trackPct);
+            st.put("downloaded", downloaded);
+            st.put("skipped", skipped);
+            st.put("failed", failed);
+            st.put("message", message != null ? message : "");
+            lastPlaylistState = st;
+            evalJs("window.__onPlaylistDownloadState && window.__onPlaylistDownloadState(" + JSONObject.quote(st.toString()) + ");");
+        } catch (Exception ignored) {}
+    }
+
+    private String saveM4aFileToLibrary(File tmpM4a, String safeFileName, String detectedGenre, String coverUrl) throws Exception {
+        boolean savedToPublicMusic = false;
+        String savedTrackId = null;
+        if (Build.VERSION.SDK_INT >= 29) {
+            try {
+                ContentResolver resolver = getContentResolver();
+                ContentValues values = new ContentValues();
+                values.put(MediaStore.Audio.Media.DISPLAY_NAME, safeFileName);
+                values.put(MediaStore.Audio.Media.MIME_TYPE, "audio/mp4");
+                values.put(MediaStore.Audio.Media.IS_MUSIC, 1);
+                values.put(MediaStore.Audio.Media.RELATIVE_PATH, Environment.DIRECTORY_MUSIC + "/AuraWave");
+                values.put(MediaStore.Audio.Media.IS_PENDING, 1);
+
+                Uri targetUri = resolver.insert(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, values);
+                if (targetUri != null) {
+                    try (FileInputStream in = new FileInputStream(tmpM4a);
+                         OutputStream out = resolver.openOutputStream(targetUri)) {
+                        if (out == null) throw new Exception("Stream nulo");
+                        byte[] buf = new byte[32768];
+                        int n;
+                        while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
+                    }
+                    ContentValues done = new ContentValues();
+                    done.put(MediaStore.Audio.Media.IS_PENDING, 0);
+                    resolver.update(targetUri, done, null, null);
+                    savedToPublicMusic = true;
+                    try { savedTrackId = "ms_" + ContentUris.parseId(targetUri); } catch (Exception ignored) {}
+                }
+            } catch (Exception ignored) {
+                savedToPublicMusic = false;
+            }
+        }
+
+        if (!savedToPublicMusic) {
+            File dir = getExternalFilesDir(Environment.DIRECTORY_MUSIC);
+            if (dir == null) throw new Exception("Sin carpeta de música");
+            if (!dir.exists()) dir.mkdirs();
+            File outFile = new File(dir, safeFileName);
+            try (FileInputStream in = new FileInputStream(tmpM4a);
+                 FileOutputStream fos = new FileOutputStream(outFile)) {
+                byte[] buf = new byte[32768];
+                int n;
+                while ((n = in.read(buf)) > 0) fos.write(buf, 0, n);
+            }
+            savedTrackId = "dl_" + Math.abs(outFile.getName().hashCode());
+            MediaScannerConnection.scanFile(MainActivity.this, new String[]{outFile.getAbsolutePath()}, null, null);
+        }
+
+        if (savedTrackId != null && detectedGenre != null && !detectedGenre.isEmpty()) {
+            try {
+                JSONObject gm = loadGenreMap();
+                gm.put(savedTrackId, detectedGenre);
+                saveGenreMap(gm);
+            } catch (Exception ignored) {}
+        }
+
+        if (savedTrackId != null && coverUrl != null && coverUrl.startsWith("http")) {
+            try {
+                byte[] rawImg = fetchBytes(coverUrl, 10000);
+                if (rawImg != null && rawImg.length > 500) {
+                    Bitmap bmp = BitmapFactory.decodeByteArray(rawImg, 0, rawImg.length);
+                    byte[] jpg = bitmapToJpeg(bmp);
+                    if (jpg != null && jpg.length > 500) {
+                        File cf = coverFileFor(savedTrackId);
+                        try (FileOutputStream fos = new FileOutputStream(cf)) { fos.write(jpg); }
+                        artMemCache.put(savedTrackId, bytesToDataUrl(jpg));
+                    }
+                }
+            } catch (Exception ignored) {}
+        }
+        return savedTrackId;
+    }
+
+    private Set<String> collectExistingFileNamesLower() {
+        Set<String> names = new HashSet<>();
+        try {
+            File extRoot = Environment.getExternalStorageDirectory();
+            if (extRoot != null) {
+                File auraDir = new File(extRoot, "Music/AuraWave");
+                if (auraDir.exists() && auraDir.isDirectory()) {
+                    File[] files = auraDir.listFiles();
+                    if (files != null) {
+                        for (File f : files) names.add(f.getName().toLowerCase());
+                    }
+                }
+            }
+            File appDir = getExternalFilesDir(Environment.DIRECTORY_MUSIC);
+            if (appDir != null && appDir.exists()) {
+                File[] files = appDir.listFiles();
+                if (files != null) {
+                    for (File f : files) names.add(f.getName().toLowerCase());
+                }
+            }
+            for (int i = 0; i < lastScannedTracks.length(); i++) {
+                JSONObject o = lastScannedTracks.optJSONObject(i);
+                if (o != null) {
+                    String fp = o.optString("filePath", "");
+                    if (!fp.isEmpty()) {
+                        int sl = fp.lastIndexOf('/');
+                        names.add((sl >= 0 ? fp.substring(sl + 1) : fp).toLowerCase());
+                    }
+                }
+            }
+        } catch (Exception ignored) {}
+        return names;
     }
 
     @Override
@@ -174,6 +427,9 @@ public class MainActivity extends Activity {
             dispatchPendingShortcut();
         } else if ("com.aurawave.music.SHORTCUT_DOWNLOADS".equals(act)) {
             pendingShortcutAction = "downloads";
+            dispatchPendingShortcut();
+        } else if ("com.aurawave.music.OPEN_UPDATE".equals(act)) {
+            pendingShortcutAction = "update";
             dispatchPendingShortcut();
         }
     }
@@ -847,6 +1103,393 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public String getAppVersionInfo() {
+            try {
+                JSONObject o = new JSONObject();
+                o.put("apkVersionCode", CURRENT_APK_VERSION_CODE);
+                o.put("apkVersionName", CURRENT_APK_VERSION_NAME);
+                o.put("otaVersion", getEffectiveOtaVersion());
+                o.put("effectiveVersionName", getEffectiveVersionName());
+                o.put("repo", GITHUB_REPO);
+                o.put("usingOta", getEffectiveOtaVersion() > BUNDLED_OTA_VERSION);
+                return o.toString();
+            } catch (Exception e) {
+                return "{}";
+            }
+        }
+
+        @JavascriptInterface
+        public void checkGithubUpdate(boolean manual) {
+            new Thread(() -> {
+                try {
+                    String url = OTA_MANIFEST_URL + "?t=" + System.currentTimeMillis();
+                    byte[] raw = fetchBytes(url, 12000);
+                    if (raw == null || raw.length < 10) {
+                        throw new Exception("No se pudo conectar con GitHub");
+                    }
+                    JSONObject remote = new JSONObject(new String(raw, StandardCharsets.UTF_8));
+                    latestRemoteManifest = remote;
+
+                    int remoteOta = remote.optInt("otaVersion", 0);
+                    int minApk = remote.optInt("minApkVersionCode", CURRENT_APK_VERSION_CODE);
+                    String remoteName = remote.optString("versionName", CURRENT_APK_VERSION_NAME);
+                    String notes = remote.optString("notes", "Mejoras de rendimiento y nuevas funciones.");
+                    String apkUrl = remote.optString("apkUrl",
+                            "https://github.com/" + GITHUB_REPO + "/releases/latest/download/AuraWaveMusic.apk");
+
+                    int localOta = getEffectiveOtaVersion();
+                    boolean needsApk = minApk > CURRENT_APK_VERSION_CODE;
+                    boolean hasUpdate = needsApk || (remoteOta > localOta);
+
+                    JSONObject res = new JSONObject();
+                    res.put("ok", true);
+                    res.put("manual", manual);
+                    res.put("hasUpdate", hasUpdate);
+                    res.put("needsApk", needsApk);
+                    res.put("remoteOtaVersion", remoteOta);
+                    res.put("localOtaVersion", localOta);
+                    res.put("remoteVersionName", remoteName);
+                    res.put("localVersionName", getEffectiveVersionName());
+                    res.put("notes", notes);
+                    res.put("apkUrl", apkUrl);
+
+                    if (hasUpdate) {
+                        postUpdateNotification(remoteName, notes, needsApk);
+                    }
+                    evalJs("window.__onUpdateCheckResult && window.__onUpdateCheckResult(" + JSONObject.quote(res.toString()) + ");");
+                } catch (Exception e) {
+                    try {
+                        JSONObject err = new JSONObject();
+                        err.put("ok", false);
+                        err.put("manual", manual);
+                        err.put("hasUpdate", false);
+                        err.put("error", String.valueOf(e.getMessage()));
+                        evalJs("window.__onUpdateCheckResult && window.__onUpdateCheckResult(" + JSONObject.quote(err.toString()) + ");");
+                    } catch (Exception ignored) {}
+                }
+            }).start();
+        }
+
+        @JavascriptInterface
+        public void applyGithubOtaUpdate() {
+            if (!updateInProgress.compareAndSet(false, true)) return;
+            new Thread(() -> {
+                try {
+                    evalJs("window.__onUpdateProgress && window.__onUpdateProgress(10, 'Conectando a GitHub...');");
+                    JSONObject remote = latestRemoteManifest;
+                    if (remote == null) {
+                        byte[] raw = fetchBytes(OTA_MANIFEST_URL + "?t=" + System.currentTimeMillis(), 12000);
+                        if (raw == null) throw new Exception("No se pudo leer el manifiesto de GitHub");
+                        remote = new JSONObject(new String(raw, StandardCharsets.UTF_8));
+                        latestRemoteManifest = remote;
+                    }
+
+                    int remoteOta = remote.optInt("otaVersion", getEffectiveOtaVersion());
+                    String remoteName = remote.optString("versionName", CURRENT_APK_VERSION_NAME);
+                    JSONObject files = remote.optJSONObject("files");
+                    String indexUrl = (files != null && !files.optString("index.html", "").isEmpty())
+                            ? files.optString("index.html")
+                            : ("https://raw.githubusercontent.com/" + GITHUB_REPO + "/main/android/assets/www/index.html");
+                    String webClientUrl = (files != null && !files.optString("web_client.html", "").isEmpty())
+                            ? files.optString("web_client.html")
+                            : ("https://raw.githubusercontent.com/" + GITHUB_REPO + "/main/android/assets/www/web_client.html");
+
+                    long bust = System.currentTimeMillis();
+                    evalJs("window.__onUpdateProgress && window.__onUpdateProgress(35, 'Descargando nueva interfaz desde GitHub...');");
+                    byte[] idxBytes = fetchBytes(indexUrl + "?t=" + bust, 25000);
+                    if (idxBytes == null || idxBytes.length < 5000) {
+                        throw new Exception("Archivo index.html inválido o incompleto");
+                    }
+                    String idxHead = new String(idxBytes, 0, Math.min(idxBytes.length, 400), StandardCharsets.UTF_8).toLowerCase();
+                    if (!idxHead.contains("<html") && !idxHead.contains("<!doctype")) {
+                        throw new Exception("Respuesta HTML inválida desde GitHub");
+                    }
+
+                    evalJs("window.__onUpdateProgress && window.__onUpdateProgress(70, 'Actualizando cliente Wi-Fi...');");
+                    byte[] webBytes = fetchBytes(webClientUrl + "?t=" + bust, 20000);
+
+                    // Save atomically into otaDir
+                    if (!otaDir.exists()) otaDir.mkdirs();
+                    File tmpIdx = new File(otaDir, "index.html.tmp");
+                    File finalIdx = new File(otaDir, "index.html");
+                    try (FileOutputStream fos = new FileOutputStream(tmpIdx)) { fos.write(idxBytes); }
+                    if (finalIdx.exists()) finalIdx.delete();
+                    if (!tmpIdx.renameTo(finalIdx)) {
+                        try (FileOutputStream fos = new FileOutputStream(finalIdx)) { fos.write(idxBytes); }
+                        tmpIdx.delete();
+                    }
+
+                    if (webBytes != null && webBytes.length > 1000) {
+                        File finalWeb = new File(otaDir, "web_client.html");
+                        try (FileOutputStream fos = new FileOutputStream(finalWeb)) { fos.write(webBytes); }
+                    }
+
+                    // Apply optional YouTube client config overrides
+                    JSONObject ytCfg = remote.optJSONObject("ytConfig");
+                    if (ytCfg != null) {
+                        File ytCfgFile = new File(otaDir, "yt_config.json");
+                        try (FileOutputStream fos = new FileOutputStream(ytCfgFile)) {
+                            fos.write(ytCfg.toString().getBytes(StandardCharsets.UTF_8));
+                        }
+                        YouTubeNativeEngine.applyOtaConfig(ytCfg);
+                    }
+
+                    // Ensure logo.png is present in otaDir
+                    File otaLogo = new File(otaDir, "logo.png");
+                    if (!otaLogo.exists() || otaLogo.length() < 100) {
+                        try (InputStream is = getAssets().open("www/logo.png");
+                             FileOutputStream fos = new FileOutputStream(otaLogo)) {
+                            byte[] buf = new byte[8192];
+                            int n;
+                            while ((n = is.read(buf)) > 0) fos.write(buf, 0, n);
+                        } catch (Exception ignored) {}
+                    }
+
+                    prefs.edit()
+                            .putInt("ota_apk_code", CURRENT_APK_VERSION_CODE)
+                            .putInt("ota_installed_version", remoteOta)
+                            .putString("ota_installed_name", remoteName)
+                            .apply();
+
+                    // Cancel notification once installed
+                    try {
+                        NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+                        if (nm != null) nm.cancel(UPDATE_NOTIF_ID);
+                    } catch (Exception ignored) {}
+
+                    evalJs("window.__onUpdateProgress && window.__onUpdateProgress(100, '¡Actualizado a v" + remoteName + "! Reiniciando interfaz...');");
+                    final String reloadUrl = Uri.fromFile(finalIdx).toString() + "?ota=" + remoteOta;
+                    runOnUiThread(() -> {
+                        if (webView != null) {
+                            webView.postDelayed(() -> webView.loadUrl(reloadUrl), 650);
+                        }
+                    });
+                } catch (Exception e) {
+                    evalJs("window.__onUpdateError && window.__onUpdateError(" + JSONObject.quote("Error al actualizar: " + e.getMessage()) + ");");
+                } finally {
+                    updateInProgress.set(false);
+                }
+            }).start();
+        }
+
+        @JavascriptInterface
+        public void downloadAndInstallApkUpdate(String apkUrl) {
+            if (!updateInProgress.compareAndSet(false, true)) return;
+            new Thread(() -> {
+                HttpURLConnection conn = null;
+                try {
+                    evalJs("window.__onUpdateProgress && window.__onUpdateProgress(8, 'Descargando paquete desde GitHub...');");
+                    File apkDir = new File(getFilesDir(), "ota_apk");
+                    if (!apkDir.exists()) apkDir.mkdirs();
+                    File outApk = new File(apkDir, "AuraWaveMusic-update.apk");
+                    if (outApk.exists()) outApk.delete();
+
+                    conn = (HttpURLConnection) new URL(apkUrl).openConnection();
+                    conn.setConnectTimeout(20000);
+                    conn.setReadTimeout(120000);
+                    conn.setInstanceFollowRedirects(true);
+                    conn.setRequestProperty("User-Agent", "LivanPremiumUpdater/7.0");
+                    int code = conn.getResponseCode();
+                    if (code < 200 || code >= 300) throw new Exception("HTTP " + code);
+                    long total = conn.getContentLengthLong();
+                    try (InputStream in = conn.getInputStream(); FileOutputStream fos = new FileOutputStream(outApk)) {
+                        byte[] buf = new byte[32768];
+                        long readSum = 0;
+                        int lastPct = 8;
+                        int n;
+                        while ((n = in.read(buf)) > 0) {
+                            fos.write(buf, 0, n);
+                            readSum += n;
+                            if (total > 0) {
+                                int pct = (int) Math.min(98, 10 + (readSum * 88L) / total);
+                                if (pct >= lastPct + 6) {
+                                    lastPct = pct;
+                                    evalJs("window.__onUpdateProgress && window.__onUpdateProgress(" + pct + ", 'Descargando actualización " + pct + "%...');");
+                                }
+                            }
+                        }
+                    }
+                    evalJs("window.__onUpdateProgress && window.__onUpdateProgress(100, 'Abriendo instalador...');");
+                    Uri contentUri = ApkFileProvider.uriForFile(outApk.getName());
+                    runOnUiThread(() -> {
+                        try {
+                            Intent intent = new Intent(Intent.ACTION_VIEW);
+                            intent.setDataAndType(contentUri, "application/vnd.android.package-archive");
+                            intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
+                            startActivity(intent);
+                        } catch (Exception ex) {
+                            openUrl(apkUrl);
+                        }
+                    });
+                } catch (Exception e) {
+                    evalJs("window.__onUpdateError && window.__onUpdateError(" + JSONObject.quote("Error descargando APK: " + e.getMessage()) + ");");
+                } finally {
+                    if (conn != null) conn.disconnect();
+                    updateInProgress.set(false);
+                }
+            }).start();
+        }
+
+        @JavascriptInterface
+        public void youtubeFetchPlaylistNative(String reqId, String urlOrId, boolean skipMixes) {
+            new Thread(() -> {
+                try {
+                    YouTubeNativeEngine.PlaylistResult pr = YouTubeNativeEngine.fetchPlaylist(
+                            urlOrId, MainActivity::classifyLocalGenre, skipMixes, 250);
+                    JSONObject res = new JSONObject();
+                    res.put("playlistId", pr.playlistId);
+                    res.put("title", pr.title);
+                    res.put("skippedMixes", pr.skippedMixes);
+                    res.put("results", pr.items);
+                    evalJs("window.__onNativeHttp && window.__onNativeHttp("
+                            + JSONObject.quote(reqId) + ",true,200," + JSONObject.quote(res.toString()) + ");");
+                } catch (Exception e) {
+                    evalJs("window.__onNativeHttp && window.__onNativeHttp("
+                            + JSONObject.quote(reqId) + ",false,500," + JSONObject.quote(String.valueOf(e.getMessage())) + ");");
+                }
+            }).start();
+        }
+
+        @JavascriptInterface
+        public String getPlaylistDownloadState() {
+            return lastPlaylistState.toString();
+        }
+
+        @JavascriptInterface
+        public void youtubeStopPlaylistDownload() {
+            playlistCancelRequested.set(true);
+            try {
+                if (playlistRunning.get()) {
+                    emitPlaylistState(
+                            true,
+                            true,
+                            lastPlaylistState.optString("playlistTitle", "Playlist"),
+                            lastPlaylistState.optInt("total", 0),
+                            lastPlaylistState.optInt("currentIndex", 0),
+                            lastPlaylistState.optString("currentTrack", ""),
+                            lastPlaylistState.optInt("trackPct", 0),
+                            lastPlaylistState.optInt("downloaded", 0),
+                            lastPlaylistState.optInt("skipped", 0),
+                            lastPlaylistState.optInt("failed", 0),
+                            "Deteniendo descarga...");
+                }
+            } catch (Exception ignored) {}
+        }
+
+        @JavascriptInterface
+        public void youtubeStartPlaylistDownload(String urlOrId, boolean skipMixes) {
+            if (!playlistRunning.compareAndSet(false, true)) {
+                evalJs("window.__onPlaylistDownloadToast && window.__onPlaylistDownloadToast('Ya hay una playlist descargándose. Toca DETENER primero.');");
+                return;
+            }
+            playlistCancelRequested.set(false);
+            new Thread(() -> {
+                String plTitle = "Playlist de YouTube";
+                int total = 0;
+                int downloaded = 0;
+                int skipped = 0;
+                int failed = 0;
+                try {
+                    emitPlaylistState(true, false, "Cargando playlist...", 0, 0, "Obteniendo canciones de YouTube...", 0, 0, 0, 0, "Leyendo enlace de playlist...");
+                    YouTubeNativeEngine.PlaylistResult pr = YouTubeNativeEngine.fetchPlaylist(
+                            urlOrId, MainActivity::classifyLocalGenre, skipMixes, 250);
+                    plTitle = pr.title;
+                    JSONArray items = pr.items;
+                    total = items.length();
+                    skipped = pr.skippedMixes;
+
+                    Set<String> existingNames = collectExistingFileNamesLower();
+                    YouTubeNativeEngine.CancelCheck cancelCheck = playlistCancelRequested::get;
+
+                    for (int i = 0; i < total; i++) {
+                        if (playlistCancelRequested.get()) break;
+                        JSONObject item = items.optJSONObject(i);
+                        if (item == null) continue;
+
+                        String vid = item.optString("videoId", "");
+                        String title = item.optString("title", "Canción " + (i + 1));
+                        String artist = item.optString("artist", "YouTube");
+                        String thumb = item.optString("thumbnail", "");
+                        String genreHint = item.optString("genre", "Otros");
+
+                        String rawName = title + " - " + artist + ".m4a";
+                        String safe = rawName.replaceAll("[^a-zA-Z0-9._\\- ()áéíóúÁÉÍÓÚñÑ]", "_").trim();
+                        if (safe.isEmpty()) safe = "cancion_" + vid + ".m4a";
+                        if (!safe.toLowerCase().endsWith(".m4a")) safe = safe.replaceFirst("\\.[^.]+$", "") + ".m4a";
+
+                        // Skip already downloaded song
+                        if (existingNames.contains(safe.toLowerCase())) {
+                            skipped++;
+                            emitPlaylistState(true, false, plTitle, total, i + 1, title, 100, downloaded, skipped, failed,
+                                    "Ya estaba descargada, omitiendo...");
+                            continue;
+                        }
+
+                        final int idxNow = i + 1;
+                        final String plT = plTitle;
+                        final int tot = total;
+                        final int dlNow = downloaded;
+                        final int skNow = skipped;
+                        final int flNow = failed;
+                        emitPlaylistState(true, false, plT, tot, idxNow, title, 5, dlNow, skNow, flNow,
+                                "Descargando " + idxNow + " de " + tot + "...");
+
+                        File tmpM4a = new File(getCacheDir(), "livan_pl_" + System.currentTimeMillis() + "_" + i + ".m4a");
+                        try {
+                            YouTubeNativeEngine.ResolvedTrack rt = YouTubeNativeEngine.resolvePlayer(
+                                    vid, MainActivity::classifyLocalGenre);
+                            if (playlistCancelRequested.get()) break;
+
+                            YouTubeNativeEngine.downloadAndExtractM4a(rt, getCacheDir(), tmpM4a, pct -> {
+                                if (!playlistCancelRequested.get()) {
+                                    emitPlaylistState(true, false, plT, tot, idxNow, title, pct, dlNow, skNow, flNow,
+                                            "Descargando " + idxNow + " de " + tot + " (" + pct + "%)");
+                                }
+                            }, cancelCheck);
+
+                            if (playlistCancelRequested.get()) break;
+
+                            String detectedGenre = (rt.genre != null && !rt.genre.equals("Otros"))
+                                    ? rt.genre
+                                    : ((genreHint != null && !genreHint.isEmpty()) ? genreHint : "Otros");
+                            String finalCover = (thumb != null && thumb.startsWith("http")) ? thumb : rt.thumbnail;
+
+                            saveM4aFileToLibrary(tmpM4a, safe, detectedGenre, finalCover);
+                            existingNames.add(safe.toLowerCase());
+                            downloaded++;
+
+                            emitPlaylistState(true, false, plT, tot, idxNow, title, 100, downloaded, skipped, failed,
+                                    "Guardada (" + downloaded + " listas)");
+                            evalJs("window.__onPlaylistTrackSaved && window.__onPlaylistTrackSaved(" + JSONObject.quote(title) + ");");
+                        } catch (YouTubeNativeEngine.DownloadCancelledException dce) {
+                            break;
+                        } catch (Exception trackErr) {
+                            failed++;
+                            emitPlaylistState(true, false, plT, tot, idxNow, title, 0, downloaded, skipped, failed,
+                                    "Omitida por error: " + title);
+                        } finally {
+                            if (tmpM4a.exists()) tmpM4a.delete();
+                        }
+                    }
+
+                    boolean stopped = playlistCancelRequested.get();
+                    String finalMsg = stopped
+                            ? ("⏹ Descarga detenida · " + downloaded + " canciones guardadas")
+                            : ("✅ Playlist completada · " + downloaded + " guardadas" + (skipped > 0 ? (" · " + skipped + " omitidas") : ""));
+                    emitPlaylistState(false, false, plTitle, total, Math.min(total, downloaded + failed), "", 100, downloaded, skipped, failed, finalMsg);
+                    evalJs("window.__onPlaylistDownloadDone && window.__onPlaylistDownloadDone(" + (!stopped) + "," + downloaded + "," + JSONObject.quote(finalMsg) + ");");
+                } catch (Exception e) {
+                    String errMsg = "Error en playlist: " + e.getMessage();
+                    emitPlaylistState(false, false, plTitle, total, 0, "", 0, downloaded, skipped, failed, errMsg);
+                    evalJs("window.__onPlaylistDownloadDone && window.__onPlaylistDownloadDone(false," + downloaded + "," + JSONObject.quote(errMsg) + ");");
+                } finally {
+                    playlistRunning.set(false);
+                    playlistCancelRequested.set(false);
+                }
+            }).start();
+        }
+
+        @JavascriptInterface
         public void youtubeDownloadNative(String videoIdOrUrl, String customFileName, String coverUrlHint, String genreHint) {
             new Thread(() -> {
                 File tmpM4a = new File(getCacheDir(), "livan_out_" + System.currentTimeMillis() + ".m4a");
@@ -945,7 +1588,7 @@ public class MainActivity extends Activity {
                         } catch (Exception ignored) {}
                     }
 
-                    String msg = JSONObject.quote("Descargada M4A · Género: " + detectedGenre);
+                    String msg = JSONObject.quote("Guardada en Music/AuraWave · Género: " + detectedGenre);
                     evalJs("window.__onDownloadDone && window.__onDownloadDone(true, " + msg + ");");
                 } catch (Exception e) {
                     String msg = JSONObject.quote("Error al descargar: " + e.getMessage());
@@ -1308,7 +1951,24 @@ public class MainActivity extends Activity {
                     conn.setInstanceFollowRedirects(true);
                     conn.setRequestProperty("User-Agent", "LivanPremium/5.0");
                     int code = conn.getResponseCode();
-                    if (code < 200 || code >= 300) throw new Exception("HTTP " + code);
+                    if (code < 200 || code >= 300) {
+                        // Respaldo automático: si era una descarga de YouTube vía servidor externo que devolvió 404/500, usar Motor Interno nativo
+                        if (urlStr != null && urlStr.contains("/download?id=")) {
+                            try {
+                                String rawId = urlStr.substring(urlStr.indexOf("/download?id=") + 13);
+                                int amp = rawId.indexOf('&');
+                                if (amp >= 0) rawId = rawId.substring(0, amp);
+                                String decId = URLDecoder.decode(rawId, "UTF-8");
+                                String ytVid = YouTubeNativeEngine.extractVideoId(decId);
+                                if (ytVid != null && !ytVid.isEmpty()) {
+                                    conn.disconnect();
+                                    youtubeDownloadNative(ytVid, fileName, coverUrl, genreHint);
+                                    return;
+                                }
+                            } catch (Exception ignored) {}
+                        }
+                        throw new Exception("HTTP " + code);
+                    }
                     long total = conn.getContentLengthLong();
 
                     // Read YouTube auto-detected genre from Livan Server response header

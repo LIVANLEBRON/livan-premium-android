@@ -194,12 +194,26 @@ public class EmbeddedServer {
                 return;
             }
 
-            // 1. Página principal web de lujo
+            // 1. Página principal web de lujo (prioriza actualización OTA si existe)
             if ("GET".equals(method) && ("/".equals(path) || "/index.html".equals(path))) {
-                if (cachedWebHtml == null) {
-                    cachedWebHtml = readAssetBytes("www/web_client.html");
+                byte[] html = null;
+                File otaWeb = new File(ctx.getFilesDir(), "ota/web_client.html");
+                if (otaWeb.exists() && otaWeb.length() > 1000) {
+                    try (FileInputStream fis = new FileInputStream(otaWeb);
+                         ByteArrayOutputStream bos = new ByteArrayOutputStream()) {
+                        byte[] buf = new byte[16384];
+                        int n;
+                        while ((n = fis.read(buf)) > 0) bos.write(buf, 0, n);
+                        html = bos.toByteArray();
+                    } catch (Exception ignored) {}
                 }
-                sendBytes(out, 200, "text/html; charset=utf-8", cachedWebHtml, null);
+                if (html == null) {
+                    if (cachedWebHtml == null) {
+                        cachedWebHtml = readAssetBytes("www/web_client.html");
+                    }
+                    html = cachedWebHtml;
+                }
+                sendBytes(out, 200, "text/html; charset=utf-8", html, null);
                 return;
             }
 

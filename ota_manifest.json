@@ -1,0 +1,17 @@
+{
+  "otaVersion": 1,
+  "versionName": "7.0.0",
+  "minApkVersionCode": 13,
+  "notes": "Actualizaciones automáticas OTA desde GitHub sin reinstalar APK, filtro anti-Mix en búsquedas de YouTube y descarga de playlists completas con un solo enlace y botón Detener (STOP).",
+  "files": {
+    "index.html": "https://raw.githubusercontent.com/LIVANLEBRON/livan-premium-android/main/android/assets/www/index.html",
+    "web_client.html": "https://raw.githubusercontent.com/LIVANLEBRON/livan-premium-android/main/android/assets/www/web_client.html"
+  },
+  "ytConfig": {
+    "webClientVersion": "2.20261201.00.00",
+    "iosProducerVersion": "0.147.945",
+    "visionOsVersion": "1.02",
+    "androidVersion": "20.10.38"
+  },
+  "apkUrl": "https://github.com/LIVANLEBRON/livan-premium-android/releases/latest/download/AuraWaveMusic.apk"
+}

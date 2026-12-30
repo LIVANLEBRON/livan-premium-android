@@ -454,6 +454,39 @@
     background: linear-gradient(135deg, rgba(29,185,84,0.22), rgba(16,17,24,0.96) 55%, rgba(229,190,83,0.16));
     border: 1px solid rgba(29,185,84,0.45); border-radius: 16px; padding: 15px; margin-bottom: 14px;
   }
+
+  /* Global Floating Playlist Downloader Bar (visible on every tab with STOP button) */
+  .pl-dl-float {
+    position: fixed; left: 10px; right: 10px; bottom: calc(136px + var(--safe-bottom)); z-index: 42;
+    background: linear-gradient(135deg, rgba(24,20,12,0.97), rgba(14,15,22,0.98));
+    border: 1px solid var(--gold); border-radius: 15px; padding: 10px 12px;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.8); display: none;
+  }
+  .pl-dl-float.show { display: block; }
+  .pl-dl-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .pl-dl-meta { flex: 1; min-width: 0; }
+  .pl-dl-meta strong { display: block; font-size: 0.78rem; color: var(--gold-hi); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pl-dl-meta span { display: block; font-size: 0.69rem; color: #e4e4e7; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+  .pl-dl-stats { font-size: 0.66rem; color: var(--dim); margin-top: 4px; display: flex; justify-content: space-between; gap: 8px; }
+  .pl-dl-track { height: 5px; background: rgba(255,255,255,0.12); border-radius: 999px; overflow: hidden; margin-top: 6px; }
+  .pl-dl-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--gold), var(--green)); transition: width 0.25s ease; }
+  .btn-stop-pl {
+    border: 1px solid rgba(248,113,113,0.7); background: linear-gradient(135deg, #dc2626, #991b1b);
+    color: #fff; font-weight: 900; font-size: 0.72rem; padding: 8px 12px; border-radius: 11px;
+    cursor: pointer; flex-shrink: 0; box-shadow: 0 4px 12px rgba(220,38,38,0.4);
+  }
+  .btn-stop-pl:active { transform: scale(0.95); }
+
+  /* OTA GitHub Update Progress Bar */
+  .ota-prog-wrap { margin-top: 12px; display: none; }
+  .ota-prog-wrap.show { display: block; }
+  .ota-prog-bar { height: 7px; border-radius: 999px; background: rgba(255,255,255,0.1); overflow: hidden; margin-top: 6px; }
+  .ota-prog-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--gold), var(--green)); transition: width 0.25s ease; }
+  .ota-badge-pill {
+    display: inline-flex; align-items: center; gap: 5px; font-size: 0.66rem; font-weight: 800;
+    padding: 4px 9px; border-radius: 999px; background: rgba(29,185,84,0.16); color: #86efac;
+    border: 1px solid rgba(29,185,84,0.4);
+  }
 </style>
 </head>
 <body>
@@ -511,7 +544,7 @@
   <div id="carousel-recent" class="carousel"></div>
 
   <div class="sec-head">
-    <h2>Mix VIP Instantáneo</h2>
+    <h2>Canciones Destacadas</h2>
     <button class="btn-gold" id="btn-shuffle-all" style="padding:5px 12px;font-size:0.7rem;">Aleatorio</button>
   </div>
   <div id="home-mix-list" class="track-list"></div>
@@ -522,27 +555,48 @@
   <div class="top-row">
     <div>
       <h1 class="page-title">Explorar YouTube</h1>
-      <div class="vip-tag">100% Autónomo en la App · M4A HQ + Géneros</div>
+      <div class="vip-tag">Sin Mixes · Canciones &amp; Playlists M4A HQ</div>
     </div>
     <button class="status-chip" id="livan-search-chip" type="button"><span class="dot"></span><span id="livan-search-chip-txt">MOTOR INTERNO</span></button>
   </div>
 
   <div class="search-box">
     <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#e5be53" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-    <input id="yt-search-input" type="text" placeholder="Nombre de canción, artista o pega link de YouTube..." />
+    <input id="yt-search-input" type="text" placeholder="Canción, artista o enlace de video/playlist YouTube..." />
     <button class="clear-btn" id="yt-search-clear" type="button">×</button>
     <button class="btn-gold" id="btn-yt-go" type="button" style="padding:7px 13px;font-size:0.73rem;">Buscar</button>
   </div>
 
-  <!-- Auto-detected Link Action Card -->
+  <!-- Auto-detected Link Action Card (Single Song OR Full YouTube Playlist) -->
   <div class="link-card" id="link-action-card">
     <h3 id="link-card-title" style="color:var(--gold-hi);font-size:0.94rem;margin-bottom:4px;">Link Detectado</h3>
     <p id="link-preview-url" style="font-size:0.72rem;color:#d4d4d8;word-break:break-all;margin-bottom:10px;"></p>
     <input id="link-custom-name" class="dark-input" type="text" placeholder="Nombre para guardar (ej: Mi Cancion.m4a)" style="margin-bottom:8px;" />
-    <div class="row-gap" style="margin-top:0;">
+    <div class="row-gap" id="link-single-actions" style="margin-top:0;">
       <button class="btn-gold" id="btn-link-livan-dl">⬇ Bajar M4A HQ</button>
       <button class="btn-ghost" id="btn-link-livan-info">Ver info y género</button>
       <button class="btn-ghost" id="btn-link-stream">▶ Stream directo</button>
+    </div>
+    <div class="row-gap" id="link-playlist-actions" style="margin-top:0;display:none;">
+      <button class="btn-gold" id="btn-link-pl-dl">⬇ Descargar Playlist (hasta STOP)</button>
+      <button class="btn-ghost" id="btn-link-pl-preview">👁 Ver canciones</button>
+      <button class="btn-ghost" id="btn-link-pl-single" style="display:none;">⬇ Solo esta canción</button>
+    </div>
+  </div>
+
+  <!-- Inline Live Playlist Download Control Panel -->
+  <div class="panel" id="yt-pl-dl-panel" style="display:none;border-color:var(--gold);background:linear-gradient(135deg,rgba(229,190,83,0.12),#111219);">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+      <div style="min-width:0;flex:1;">
+        <h3 id="yt-pl-panel-title" style="color:var(--gold-hi);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Descargando Playlist...</h3>
+        <p id="yt-pl-panel-song" style="color:#fff;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Preparando...</p>
+      </div>
+      <button class="btn-stop-pl" id="btn-yt-pl-stop-inline" type="button">⏹ DETENER</button>
+    </div>
+    <div class="pl-dl-track" style="margin-top:8px;"><div class="pl-dl-fill" id="yt-pl-panel-bar"></div></div>
+    <div class="pl-dl-stats" style="margin-top:6px;">
+      <span id="yt-pl-panel-msg">Iniciando...</span>
+      <span id="yt-pl-panel-counts">0 guardadas</span>
     </div>
   </div>
 
@@ -736,7 +790,7 @@
       <div class="brand-logo" style="width:52px;height:52px;border-radius:14px;"><img src="logo.png" alt="L" /></div>
       <div>
         <div class="brand-title" style="font-size:1.16rem;">USUARIO LIVAN VIP</div>
-        <div style="font-size:0.73rem;color:rgba(255,255,255,0.78);margin-top:2px;">LIVAN PREMIUM v6.1 · Reloj Galaxy Fit3 &amp; Atajos</div>
+        <div id="studio-ver-label" style="font-size:0.73rem;color:rgba(255,255,255,0.78);margin-top:2px;">LIVAN PREMIUM v7.0.0 · GitHub OTA Activo</div>
       </div>
     </div>
     <div class="vip-stats">
@@ -745,6 +799,17 @@
       <div class="vip-stat"><strong id="st-genres">0</strong><span>Géneros</span></div>
       <div class="vip-stat"><strong id="st-pl">0</strong><span>Playlists</span></div>
     </div>
+  </div>
+
+  <div class="studio-item highlight" id="studio-check-update">
+    <div class="studio-ico" style="background:linear-gradient(135deg,rgba(229,190,83,0.3),rgba(29,185,84,0.22));color:var(--gold-hi);">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 12a9 9 0 0 1-15.4 6.4L3 16"/><path d="M3 12a9 9 0 0 1 15.4-6.4L21 8"/><path d="M21 3v5h-5"/><path d="M3 21v-5h5"/></svg>
+    </div>
+    <div class="studio-meta">
+      <strong>Actualizaciones GitHub (Sin instalar APK)</strong>
+      <span id="hub-ota-sub">Conectado a LIVANLEBRON/livan-premium-android</span>
+    </div>
+    <span class="status-chip" id="hub-ota-chip"><span class="dot"></span><span id="hub-ota-txt">AL DÍA</span></span>
   </div>
 
   <div class="studio-item highlight" data-open="sub-watch">
@@ -1209,6 +1274,48 @@
       <button class="sc-card-btn" data-sc="playlists"><span>📑</span><div>Playlists<small>Mis listas</small></div></button>
       <button class="sc-card-btn" data-sc="eq"><span>🎚</span><div>Ecualizador<small>Audio Hi-Fi</small></div></button>
       <button class="sc-card-btn" data-sc="watch" style="grid-column:1/-1;border-color:rgba(29,185,84,0.45);"><span>⌚</span><div>Samsung Galaxy Fit3 &amp; Atajos<small>Sincronizar reloj y fijar iconos en inicio</small></div></button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== GLOBAL FLOATING PLAYLIST DOWNLOAD BAR ==================== -->
+<div class="pl-dl-float" id="pl-dl-float">
+  <div class="pl-dl-head">
+    <div class="pl-dl-meta">
+      <strong id="pl-float-title">Descargando Playlist...</strong>
+      <span id="pl-float-song">Preparando...</span>
+    </div>
+    <button class="btn-stop-pl" id="btn-pl-stop-float" type="button">⏹ DETENER</button>
+  </div>
+  <div class="pl-dl-track"><div class="pl-dl-fill" id="pl-float-bar"></div></div>
+  <div class="pl-dl-stats">
+    <span id="pl-float-msg">0 / 0</span>
+    <span id="pl-float-counts">✓ 0 guardadas</span>
+  </div>
+</div>
+
+<!-- ==================== GITHUB AUTO-UPDATE ALERT MODAL ==================== -->
+<div class="modal-bg" id="ota-update-modal">
+  <div class="modal-sheet">
+    <div class="top-row" style="margin-bottom:8px;">
+      <div>
+        <span class="ota-badge-pill" id="ota-modal-badge">⚡ ACTUALIZACIÓN INSTANTÁNEA · SIN APK</span>
+        <h3 id="ota-modal-title" style="font-size:1.08rem;font-weight:900;color:var(--gold-hi);margin-top:8px;">Nueva Actualización Disponible</h3>
+      </div>
+      <button class="btn-ghost" id="ota-modal-close" style="padding:6px 12px;">Luego</button>
+    </div>
+    <p id="ota-modal-ver" style="font-size:0.78rem;color:#86efac;font-weight:700;margin-bottom:8px;"></p>
+    <div class="panel" style="margin-bottom:12px;">
+      <h3 style="font-size:0.84rem;">Novedades de esta versión</h3>
+      <p id="ota-modal-notes" style="color:#e4e4e7;margin-top:4px;"></p>
+    </div>
+    <div class="ota-prog-wrap" id="ota-prog-wrap">
+      <div id="ota-prog-txt" style="font-size:0.76rem;color:var(--gold-hi);font-weight:700;">Descargando...</div>
+      <div class="ota-prog-bar"><div class="ota-prog-fill" id="ota-prog-fill"></div></div>
+    </div>
+    <div class="row-gap" id="ota-modal-actions" style="margin-top:14px;">
+      <button class="btn-gold" id="btn-ota-install-now" style="flex:1;">🚀 Actualizar ahora (Sin instalar APK)</button>
+      <button class="btn-ghost" id="btn-ota-later">Más tarde</button>
     </div>
   </div>
 </div>
@@ -1846,31 +1953,68 @@ function toggleFav(id) {
   syncFavIcons();
 }
 
-// ===== YOUTUBE / LIVAN EXPLORE =====
+// ===== YOUTUBE / LIVAN EXPLORE (ANTI-MIX & PLAYLIST MASS DOWNLOADER) =====
 let ytDebounce = null;
+let pendingUpdateInfo = null;
+
 function isUrlText(s) { return /^https?:\/\/.+/i.test((s || '').trim()); }
+function extractYtPlaylistIdJs(s) {
+  const m = String(s || '').trim().match(/[?&]list=([a-zA-Z0-9_-]{10,})/);
+  return m ? m[1] : '';
+}
+function extractYtVideoIdJs(s) {
+  const m = String(s || '').trim().match(/(?:v=|youtu\.be\/|shorts\/|embed\/)([a-zA-Z0-9_-]{11})/);
+  return m ? m[1] : '';
+}
+function isMixTrackJs(title, durSec) {
+  if (durSec > 600) return true;
+  const norm = String(title || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  return /\b(mix|mixes|mixtape|megamix|mega\s+mix|minimix|dj\s*mix|non\s*stop|sin\s+parar|enganchado|enganchados|popurri|medley|compilacion|compilation|full\s+album|album\s+completo|grandes\s+exitos|mejores\s+exitos|corta\s+venas|continuado|continuados|sesion\s+dj|dj\s+set|\d+\s*(?:hora|horas|hour|hours|canciones|alabanzas|exitos|temas)|vol\.?\s*\d+|playlist|recopilacion|maraton|variado|variadas|mixt)\b/i.test(norm);
+}
 
 function handleYtInput(immediate = false) {
   const raw = document.getElementById('yt-search-input').value.trim();
   document.getElementById('yt-search-clear').style.display = raw ? 'block' : 'none';
   const linkCard = document.getElementById('link-action-card');
   const statusEl = document.getElementById('yt-search-status');
+  const singleActs = document.getElementById('link-single-actions');
+  const plActs = document.getElementById('link-playlist-actions');
+  const nameInp = document.getElementById('link-custom-name');
 
   if (isUrlText(raw)) {
     linkCard.classList.add('show');
     document.getElementById('link-preview-url').textContent = raw;
     const isYt = /youtu(\.be|be\.com)/i.test(raw);
+    const plId = isYt ? extractYtPlaylistIdJs(raw) : '';
+    const vId = isYt ? extractYtVideoIdJs(raw) : '';
+    document.getElementById('yt-quick-chips-wrap').style.display = 'none';
+
+    if (plId) {
+      document.getElementById('link-card-title').textContent = '📃 Playlist de YouTube Detectada';
+      nameInp.style.display = 'none';
+      singleActs.style.display = 'none';
+      plActs.style.display = 'flex';
+      document.getElementById('btn-link-pl-single').style.display = vId ? 'inline-flex' : 'none';
+      statusEl.textContent = 'Toca "Descargar Playlist" para bajar todas las canciones una por una hasta que presiones DETENER (STOP).';
+      if (immediate) previewYoutubePlaylist(raw);
+      return;
+    }
+
+    nameInp.style.display = 'block';
+    singleActs.style.display = 'flex';
+    plActs.style.display = 'none';
     document.getElementById('link-card-title').textContent = isYt ? 'Link de YouTube Detectado' : 'Link de Música Detectado';
     const guess = decodeURIComponent(raw.split('/').pop().split('?')[0] || 'cancion.m4a');
-    const nameInp = document.getElementById('link-custom-name');
     if (!nameInp.value) nameInp.value = isYt ? 'Cancion_YouTube.m4a' : (guess.includes('.') ? guess : (guess + '.m4a'));
-    document.getElementById('yt-quick-chips-wrap').style.display = 'none';
     statusEl.textContent = 'Toca "Bajar M4A HQ" para descargar y clasificar género automáticamente.';
     if (immediate) searchLivanServer(raw);
     return;
   }
 
   linkCard.classList.remove('show');
+  nameInp.style.display = 'block';
+  singleActs.style.display = 'flex';
+  plActs.style.display = 'none';
   document.getElementById('yt-quick-chips-wrap').style.display = raw ? 'none' : 'block';
   if (!raw) {
     statusEl.textContent = '';
@@ -1882,6 +2026,209 @@ function handleYtInput(immediate = false) {
   if (immediate) searchLivanServer(raw);
   else ytDebounce = setTimeout(() => searchLivanServer(raw), 700);
 }
+
+function nativeYtFetchPlaylistJson(urlOrId, skipMixes = true) {
+  return new Promise((resolve, reject) => {
+    if (Native && typeof Native.youtubeFetchPlaylistNative === 'function') {
+      const id = 'ytpl_' + Date.now() + '_' + Math.random().toString(36).slice(2);
+      httpCallbacks[id] = (ok, code, body) => {
+        if (!ok) return reject(new Error(body || ('HTTP ' + code)));
+        try { resolve(JSON.parse(body)); } catch (e) { reject(e); }
+      };
+      Native.youtubeFetchPlaylistNative(id, urlOrId, Boolean(skipMixes));
+    } else {
+      reject(new Error('Extractor de playlist no disponible'));
+    }
+  });
+}
+
+async function previewYoutubePlaylist(url) {
+  const statusEl = document.getElementById('yt-search-status');
+  statusEl.textContent = 'Cargando canciones de la playlist de YouTube...';
+  try {
+    const data = await nativeYtFetchPlaylistJson(url, true);
+    const items = (data.results || []).map((r, i) => {
+      const safeBase = ((r.title || 'Cancion') + (r.artist ? (' - ' + r.artist) : '')).replace(/[\\/:*?"<>|]/g, '').trim();
+      return {
+        id: 'lv_' + (r.videoId || ('pl_' + i)),
+        livanVideoId: r.videoId || r.url,
+        title: r.title || 'Sin título',
+        artist: r.artist || 'YouTube',
+        genre: r.genre || 'Otros',
+        album: data.title || 'Playlist YouTube',
+        uri: '',
+        downloadUrl: livanServerUrl + '/download?id=' + encodeURIComponent(r.videoId || r.url),
+        fileName: (safeBase || 'cancion') + '.m4a',
+        artUrl: r.thumbnail || '',
+        duration: (r.duration || 0) * 1000,
+        quality: 'M4A HQ',
+        remote: true
+      };
+    });
+    livanSearchTracks = items;
+    items.forEach((t) => { if (t.artUrl) artMap[t.id] = t.artUrl; });
+    const skipTxt = data.skippedMixes > 0 ? (' · ' + data.skippedMixes + ' mixes omitidos') : '';
+    statusEl.textContent = '📃 "' + (data.title || 'Playlist') + '" · ' + items.length + ' canciones listas' + skipTxt + ' · Toca "Descargar Playlist" arriba.';
+    renderTrackRows('yt-search-results', items);
+  } catch (e) {
+    statusEl.textContent = 'No se pudo cargar la playlist: ' + (e.message || 'Verifica que sea pública.');
+  }
+}
+
+function startPlaylistDownloadFromInput() {
+  const raw = document.getElementById('yt-search-input').value.trim();
+  if (!raw || !Native || typeof Native.youtubeStartPlaylistDownload !== 'function') {
+    return toast('Pega un enlace de playlist de YouTube');
+  }
+  toast('⬇ Iniciando descarga de playlist (toca DETENER cuando quieras parar)');
+  Native.youtubeStartPlaylistDownload(raw, true);
+}
+
+function stopActivePlaylistDownload() {
+  if (Native && typeof Native.youtubeStopPlaylistDownload === 'function') {
+    Native.youtubeStopPlaylistDownload();
+    toast('⏹ Deteniendo descarga de playlist...');
+  }
+}
+
+function renderPlaylistDownloadState(st) {
+  if (!st || typeof st !== 'object') return;
+  const floatEl = document.getElementById('pl-dl-float');
+  const inlineEl = document.getElementById('yt-pl-dl-panel');
+  const running = Boolean(st.running);
+  floatEl.classList.toggle('show', running);
+  inlineEl.style.display = running ? 'block' : 'none';
+  if (!running) return;
+
+  const tot = st.total || 0;
+  const idx = st.currentIndex || 0;
+  const pct = tot > 0 ? Math.min(100, Math.round((((Math.max(0, idx - 1) * 100) + (st.trackPct || 0)) / (tot * 100)) * 100)) : (st.trackPct || 0);
+  const titleTxt = '📃 ' + (st.playlistTitle || 'Playlist de YouTube') + (tot > 0 ? (' (' + idx + '/' + tot + ')') : '');
+  const songTxt = st.currentTrack || 'Preparando siguiente canción...';
+  const msgTxt = st.message || ('Descargando ' + idx + ' de ' + tot);
+  const cntTxt = '✓ ' + (st.downloaded || 0) + ' guardadas' + ((st.skipped || 0) > 0 ? (' · ⏭ ' + st.skipped) : '');
+
+  document.getElementById('pl-float-title').textContent = titleTxt;
+  document.getElementById('pl-float-song').textContent = songTxt;
+  document.getElementById('pl-float-bar').style.width = pct + '%';
+  document.getElementById('pl-float-msg').textContent = msgTxt;
+  document.getElementById('pl-float-counts').textContent = cntTxt;
+
+  document.getElementById('yt-pl-panel-title').textContent = titleTxt;
+  document.getElementById('yt-pl-panel-song').textContent = songTxt;
+  document.getElementById('yt-pl-panel-bar').style.width = pct + '%';
+  document.getElementById('yt-pl-panel-msg').textContent = msgTxt;
+  document.getElementById('yt-pl-panel-counts').textContent = cntTxt;
+
+  const stopLabel = st.stopping ? 'DETENIENDO...' : '⏹ DETENER';
+  document.getElementById('btn-pl-stop-float').textContent = stopLabel;
+  document.getElementById('btn-yt-pl-stop-inline').textContent = stopLabel;
+  document.getElementById('btn-pl-stop-float').disabled = Boolean(st.stopping);
+  document.getElementById('btn-yt-pl-stop-inline').disabled = Boolean(st.stopping);
+}
+
+window.__onPlaylistDownloadState = (jsonStr) => {
+  try { renderPlaylistDownloadState(JSON.parse(jsonStr)); } catch {}
+};
+window.__onPlaylistTrackSaved = () => {
+  scanLibrary();
+};
+window.__onPlaylistDownloadToast = (msg) => { if (msg) toast(msg); };
+window.__onPlaylistDownloadDone = (completed, count, msg) => {
+  toast(msg || (completed ? 'Playlist descargada' : 'Descarga detenida'));
+  document.getElementById('pl-dl-float').classList.remove('show');
+  document.getElementById('yt-pl-dl-panel').style.display = 'none';
+  if (count > 0) scanLibrary();
+};
+
+// ===== GITHUB AUTO-UPDATES (OTA SIN INSTALAR APK) =====
+function syncAppVersionUi() {
+  if (!Native || typeof Native.getAppVersionInfo !== 'function') return;
+  try {
+    const info = JSON.parse(Native.getAppVersionInfo() || '{}');
+    const verEl = document.getElementById('studio-ver-label');
+    if (verEl) {
+      verEl.textContent = 'LIVAN PREMIUM v' + (info.effectiveVersionName || '7.0.0') + ' · GitHub OTA #' + (info.otaVersion || 1);
+    }
+    const subEl = document.getElementById('hub-ota-sub');
+    if (subEl && !pendingUpdateInfo) {
+      subEl.textContent = 'v' + (info.effectiveVersionName || '7.0.0') + ' (OTA #' + (info.otaVersion || 1) + ') · Toca para buscar';
+    }
+  } catch {}
+}
+
+function openUpdateModal(info) {
+  if (!info) return;
+  pendingUpdateInfo = info;
+  const needsApk = Boolean(info.needsApk);
+  document.getElementById('ota-modal-badge').textContent = needsApk
+    ? '📦 ACTUALIZACIÓN NATIVA DISPONIBLE'
+    : '⚡ ACTUALIZACIÓN INSTANTÁNEA · SIN INSTALAR APK';
+  document.getElementById('ota-modal-title').textContent = 'Nueva versión LIVAN v' + (info.remoteVersionName || '');
+  document.getElementById('ota-modal-ver').textContent =
+    'Tu versión: v' + (info.localVersionName || '7.0.0') + ' (#' + (info.localOtaVersion || 1) + ')  →  Nueva: v' + (info.remoteVersionName || '') + ' (#' + (info.remoteOtaVersion || '') + ')';
+  document.getElementById('ota-modal-notes').textContent = info.notes || 'Mejoras de rendimiento y nuevas funciones.';
+  document.getElementById('btn-ota-install-now').textContent = needsApk
+    ? '⬇ Descargar e Instalar actualización'
+    : '🚀 Actualizar ahora (Sin instalar APK)';
+  document.getElementById('ota-prog-wrap').classList.remove('show');
+  document.getElementById('ota-modal-actions').style.display = 'flex';
+  document.getElementById('ota-update-modal').classList.add('open');
+}
+
+function checkGithubUpdatesNow(manual = false) {
+  if (!Native || typeof Native.checkGithubUpdate !== 'function') {
+    if (manual) toast('Actualizador no disponible en este entorno');
+    return;
+  }
+  if (manual) {
+    toast('Buscando actualizaciones en GitHub...');
+    const txt = document.getElementById('hub-ota-txt');
+    if (txt) txt.textContent = '...';
+  }
+  Native.checkGithubUpdate(Boolean(manual));
+}
+
+window.__onUpdateCheckResult = (jsonStr) => {
+  try {
+    const res = JSON.parse(jsonStr);
+    const chip = document.getElementById('hub-ota-chip');
+    const txt = document.getElementById('hub-ota-txt');
+    const sub = document.getElementById('hub-ota-sub');
+    if (!res.ok) {
+      if (txt) txt.textContent = 'SIN RED';
+      if (res.manual) toast('No se pudo conectar a GitHub: ' + (res.error || 'sin internet'));
+      return;
+    }
+    if (res.hasUpdate) {
+      pendingUpdateInfo = res;
+      if (chip) { chip.classList.remove('off'); chip.classList.add('gold'); }
+      if (txt) txt.textContent = 'NUEVA v' + res.remoteVersionName;
+      if (sub) sub.textContent = '¡Actualización lista desde GitHub! Toca para actualizar.';
+      openUpdateModal(res);
+    } else {
+      pendingUpdateInfo = null;
+      if (chip) { chip.classList.remove('off'); chip.classList.remove('gold'); }
+      if (txt) txt.textContent = 'AL DÍA';
+      syncAppVersionUi();
+      if (res.manual) toast('✅ Estás en la última versión (v' + (res.localVersionName || '7.0.0') + ')');
+    }
+  } catch {}
+};
+
+window.__onUpdateProgress = (pct, msg) => {
+  const wrap = document.getElementById('ota-prog-wrap');
+  wrap.classList.add('show');
+  document.getElementById('ota-prog-txt').textContent = msg || ('Actualizando ' + pct + '%...');
+  document.getElementById('ota-prog-fill').style.width = Math.min(100, Math.max(0, pct)) + '%';
+  document.getElementById('ota-modal-actions').style.display = 'none';
+};
+
+window.__onUpdateError = (msg) => {
+  document.getElementById('ota-prog-wrap').classList.remove('show');
+  document.getElementById('ota-modal-actions').style.display = 'flex';
+  toast(msg || 'Error al actualizar');
+};
 
 function nativeYtSearchJson(query) {
   return new Promise((resolve, reject) => {
@@ -1937,7 +2284,11 @@ async function searchLivanServer(query) {
     }
   }
   syncServerChips();
-  const items = (data.results || []).map((r, i) => {
+  const rawResults = (data.results || []);
+  const filteredResults = isUrlText(query)
+    ? rawResults
+    : rawResults.filter((r) => !isMixTrackJs(r.title, r.duration || 0));
+  const items = filteredResults.map((r, i) => {
     const idKey = r.videoId || r.url || ('item_' + i);
     const safeBase = ((r.title || 'Cancion') + (r.artist ? (' - ' + r.artist) : '')).replace(/[\\/:*?"<>|]/g, '').trim();
     return {
@@ -1958,9 +2309,9 @@ async function searchLivanServer(query) {
   });
   livanSearchTracks = items;
   items.forEach((t) => { if (t.artUrl) artMap[t.id] = t.artUrl; });
-  const engineLbl = usedNative ? 'Motor Interno' : 'Livan Server';
+  const engineLbl = usedNative ? 'Sin Mixes · Motor Interno' : 'Sin Mixes · Livan Server';
   statusEl.textContent = items.length
-    ? (items.length + ' resultados (' + engineLbl + ') · Toca para escuchar o "Bajar"')
+    ? (items.length + ' canciones (' + engineLbl + ') · Toca para escuchar o "Bajar"')
     : 'Sin resultados para "' + query + '".';
   renderTrackRows('yt-search-results', items);
 }
@@ -2042,14 +2393,19 @@ async function pingLivanServer(showToast = false) {
   const infoEl = document.getElementById('livan-srv-info');
   try {
     const st = await nativeFetchJson(url + '/api/status');
-    livanServerOnline = Boolean(st && st.status === 'ok');
+    livanServerOnline = Boolean(st && st.status === 'ok' && st.server && String(st.server).toLowerCase().includes('livan'));
     syncServerChips();
-    if (infoEl) { infoEl.style.color = '#86efac'; infoEl.textContent = 'Conectado · Carpeta: ' + (st.music_dir || 'Música/AuraWave'); }
-    if (showToast) toast('Livan Server conectado');
+    if (livanServerOnline) {
+      if (infoEl) { infoEl.style.color = '#86efac'; infoEl.textContent = 'Conectado · Se guarda en: ' + (st.music_dir || 'Music/AuraWave'); }
+      if (showToast) toast('Livan Server conectado');
+    } else {
+      if (infoEl) { infoEl.style.color = '#86efac'; infoEl.textContent = 'Motor Interno Autónomo ACTIVO · Se guarda en Music/AuraWave'; }
+      if (showToast) toast('Usando Motor Interno Autónomo');
+    }
   } catch {
     livanServerOnline = false;
     syncServerChips();
-    if (infoEl) { infoEl.style.color = '#86efac'; infoEl.textContent = 'Motor Interno Autónomo ACTIVO (no necesitas servidor externo). Conectar :8642 es opcional.'; }
+    if (infoEl) { infoEl.style.color = '#86efac'; infoEl.textContent = 'Motor Interno Autónomo ACTIVO · Se guarda en Music/AuraWave'; }
     if (showToast) toast('Usando Motor Interno Autónomo (sin servidor)');
   }
 }
@@ -2299,7 +2655,7 @@ document.getElementById('btn-pl-back').onclick = () => {
 
 // Smart Android Back Button Handler
 window.__handleAndroidBack = () => {
-  const modalIds = ['shortcuts-modal', 'queue-modal', 'opt-modal', 'pl-modal'];
+  const modalIds = ['ota-update-modal', 'shortcuts-modal', 'queue-modal', 'opt-modal', 'pl-modal'];
   for (const id of modalIds) {
     const m = document.getElementById(id);
     if (m && m.classList.contains('open')) {
@@ -2485,6 +2841,9 @@ window.__onShortcutAction = (act) => {
     toast('Atajo: Descargas');
   } else if (act === 'toggle') {
     toast('Play / Pausa activado');
+  } else if (act === 'update') {
+    if (pendingUpdateInfo) openUpdateModal(pendingUpdateInfo);
+    else checkGithubUpdatesNow(true);
   }
 };
 
@@ -2527,6 +2886,41 @@ document.getElementById('btn-link-stream').onclick = () => {
   if (!u || !Native) return;
   Native.playQueue(JSON.stringify([{ id: 'lnk_' + Date.now(), title: n, artist: 'Stream Link', uri: u, quality: 'STREAM', remote: true }]), 0);
   toast('Reproduciendo link...');
+};
+document.getElementById('btn-link-pl-dl').onclick = startPlaylistDownloadFromInput;
+document.getElementById('btn-link-pl-preview').onclick = () => {
+  const u = document.getElementById('yt-search-input').value.trim();
+  if (u) previewYoutubePlaylist(u);
+};
+document.getElementById('btn-link-pl-single').onclick = () => {
+  const u = document.getElementById('yt-search-input').value.trim();
+  const vid = extractYtVideoIdJs(u);
+  if (!vid || !Native) return;
+  if (typeof Native.youtubeDownloadNative === 'function') {
+    toast('Descargando solo esta canción...');
+    Native.youtubeDownloadNative(vid, 'Cancion_YouTube.m4a', '', '');
+  }
+};
+document.getElementById('btn-pl-stop-float').onclick = stopActivePlaylistDownload;
+document.getElementById('btn-yt-pl-stop-inline').onclick = stopActivePlaylistDownload;
+
+// GitHub OTA Update UI Events
+document.getElementById('studio-check-update').onclick = () => {
+  if (pendingUpdateInfo && pendingUpdateInfo.hasUpdate) openUpdateModal(pendingUpdateInfo);
+  else checkGithubUpdatesNow(true);
+};
+document.getElementById('ota-modal-close').onclick = () => document.getElementById('ota-update-modal').classList.remove('open');
+document.getElementById('btn-ota-later').onclick = () => document.getElementById('ota-update-modal').classList.remove('open');
+document.getElementById('ota-update-modal').onclick = (e) => {
+  if (e.target.id === 'ota-update-modal') document.getElementById('ota-update-modal').classList.remove('open');
+};
+document.getElementById('btn-ota-install-now').onclick = () => {
+  if (!Native || !pendingUpdateInfo) return;
+  if (pendingUpdateInfo.needsApk && typeof Native.downloadAndInstallApkUpdate === 'function') {
+    Native.downloadAndInstallApkUpdate(pendingUpdateInfo.apkUrl);
+  } else if (typeof Native.applyGithubOtaUpdate === 'function') {
+    Native.applyGithubOtaUpdate();
+  }
 };
 
 document.querySelectorAll('#genre-scope-chips .chip').forEach((c) => {
@@ -2903,10 +3297,17 @@ function pollState() {
 
 loadMeta();
 loadGesturePrefs();
+syncAppVersionUi();
 scanLibrary();
 refreshMyServerStatus();
 pingLivanServer(false);
 syncWatchPanel();
+try {
+  if (Native && typeof Native.getPlaylistDownloadState === 'function') {
+    renderPlaylistDownloadState(JSON.parse(Native.getPlaylistDownloadState() || '{}'));
+  }
+} catch {}
+setTimeout(() => checkGithubUpdatesNow(false), 2600);
 setInterval(pollState, 350);
 </script>
 </body>

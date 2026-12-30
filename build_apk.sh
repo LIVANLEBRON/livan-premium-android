@@ -33,6 +33,7 @@ javac -source 11 -target 11 \
   -classpath "$SDK_JAR" \
   -d "$BUILD/classes" \
   "$BUILD/gen/com/aurawave/music/R.java" \
+  "$AND/src/com/aurawave/music/ApkFileProvider.java" \
   "$AND/src/com/aurawave/music/EmbeddedServer.java" \
   "$AND/src/com/aurawave/music/YouTubeNativeEngine.java" \
   "$AND/src/com/aurawave/music/QuickPlayTileService.java" \
